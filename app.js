@@ -428,19 +428,55 @@ const Music = (() => {
   a.addEventListener('play', () => btn.classList.add('playing'));
   a.addEventListener('pause', () => btn.classList.remove('playing'));
 
+  // Своя версия песни уже сделана тихой. Отрывок с сервера Apple — обычной громкости,
+  // поэтому его приглушаем через Web Audio: на iPhone свойство volume не работает.
+  const PREVIEW_GAIN = 0.23; // ≈ на 13 дБ тише, как своя фоновая версия
+  const isPreview = () => /itunes\.apple\.com/.test(a.currentSrc);
+  const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let actx = null, gain = null;
+  function graph() {
+    if (actx) return;
+    // на старых iPhone Web Audio молчит при беззвучном режиме — там играем напрямую
+    if (isIOS && !navigator.audioSession) return;
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = 'playback';
+      const AC = window.AudioContext || window.webkitAudioContext;
+      actx = new AC();
+      gain = actx.createGain(); gain.gain.value = 0;
+      actx.createMediaElementSource(a).connect(gain).connect(actx.destination);
+    } catch (e) { actx = null; gain = null; }
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && actx) actx.resume().catch(() => {}); });
+
   function fadeTo(target, ms = 1800) {
+    if (gain) {
+      // громкость ведём через усилитель, сам элемент — на полную
+      try { a.volume = 1; } catch (e) { /* iOS */ }
+      const g = gain.gain, now = actx.currentTime;
+      g.cancelScheduledValues(now); g.setValueAtTime(g.value, now);
+      g.linearRampToValueAtTime(target * (isPreview() ? PREVIEW_GAIN : 1), now + ms / 1000);
+      return;
+    }
     const from = a.volume, t0 = performance.now();
     const tick = (t) => { const k = clamp((t - t0) / ms, 0, 1); try { a.volume = from + (target - from) * k; } catch (e) { /* iOS */ } if (k < 1) requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
   }
+  function credit() {
+    if (!isPreview()) return;
+    $('.music-text small', btn).textContent = 'Rupert Holmes · отрывок';
+    $('#song-credit').hidden = false;
+  }
   function start() {
     if (started || missing) return; started = true;
+    graph();
+    if (actx) actx.resume().catch(() => {});
     try { a.volume = 0; } catch (e) { /* iOS */ }
     const p = a.play();
-    // сам файл уже сделан тихим, «фоновым» — так громкость одинаковая и на iPhone, где volume не меняется
-    if (p && p.then) p.then(() => { btn.hidden = false; fadeTo(1, 2500); }).catch(() => { if (!missing) btn.hidden = false; });
+    if (p && p.then) p.then(() => { btn.hidden = false; credit(); fadeTo(1, 2500); }).catch(() => { if (!missing) btn.hidden = false; });
   }
-  btn.addEventListener('click', () => { if (a.paused) { a.play().catch(() => {}); fadeTo(1, 600); } else a.pause(); });
+  btn.addEventListener('click', () => {
+    if (a.paused) { if (actx) actx.resume().catch(() => {}); a.play().catch(() => {}); credit(); fadeTo(1, 600); } else a.pause();
+  });
   return { start };
 })();
 
