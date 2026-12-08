@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>С днём рождения, мама! ❤</title>
+  <meta name="description" content="Открытка для мамы от Данияра, Мансура, Томирис и Камиля">
+  <meta name="robots" content="noindex, nofollow">
+  <meta property="og:title" content="С днём рождения, мама! ❤">
+  <meta property="og:description" content="Открой — здесь сюрприз от твоей семьи ✨">
+  <meta name="theme-color" content="#0c0618">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Маме ❤">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎂</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Great+Vibes&family=Marck+Script&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+  <canvas id="stars" aria-hidden="true"></canvas>
+
+  <div class="chapter" id="chapter" aria-live="polite"></div>
+
+  <button class="music" id="music" aria-label="Музыка: пауза / play" hidden>
+    <span class="vinyl"><span class="vinyl-label"></span></span>
+    <span class="music-text"><b>Escape</b><small>Rupert Holmes</small></span>
+  </button>
+
+  <main id="app">
+
+    <!-- 0 · Конверт -->
+    <section class="scene" id="s-intro" data-title="Открытка">
+      <p class="hand date-line rv" style="--dl:.1s">11 декабря 2026</p>
+      <h1 class="intro-title rv" style="--dl:.25s">Для самой лучшей<br><em class="gold">мамы на свете</em></h1>
+      <button class="envelope rv" id="envelope" style="--dl:.45s" aria-label="Открыть открытку">
+        <span class="env-back"></span>
+        <span class="env-letter"><span class="env-letter-text">С днём<br>рождения!</span></span>
+        <span class="env-front"></span>
+        <span class="env-flap"></span>
+        <span class="env-seal">43</span>
+      </button>
+      <p class="hint rv" id="intro-hint" style="--dl:.8s">Нажми на конверт ✨ <small>(со звуком 🔊)</small></p>
+    </section>
+
+    <!-- 1 · Имя, выжженное огнём -->
+    <section class="scene fire-scene" id="s-name" data-title="Зальмира">
+      <div class="fire-bg" aria-hidden="true"></div>
+      <canvas class="fire" id="fire" aria-hidden="true"></canvas>
+      <h2 class="sr-only">Зальмира — самая красивая женщина на планете и самая любимая Мама</h2>
+      <button class="chip small fire-again" id="fire-again" hidden>🔥 Ещё раз</button>
+    </section>
+
+    <!-- 2 · 43 -->
+    <section class="scene" id="s-43" data-title="С днём рождения">
+      <p class="overline rv" style="--dl:.2s">11 · 12 · 2026</p>
+      <div class="mosaic" id="mosaic" aria-label="Число 43 из маминых фотографий"></div>
+      <h2 class="big-title rv" style="--dl:1.6s"><span class="gold">С днём рождения, мамочка!</span></h2>
+      <p class="hand sub rv" style="--dl:2s">Ты у нас самая лучшая! 💛</p>
+    </section>
+
+    <!-- 2 · Вселенная -->
+    <section class="scene" id="s-universe" data-title="Наша вселенная">
+      <header class="scene-head">
+        <h2 class="title rv">Наша маленькая <em class="gold">вселенная</em></h2>
+        <p class="lead rv" style="--dl:.35s">Мама — наше солнце ☀️ Мы все вращаемся вокруг тебя. <br>Нажми на любую планету.</p>
+      </header>
+      <div class="cosmos rv" id="cosmos" style="--dl:.5s">
+        <canvas class="orbits" id="orbits" aria-hidden="true"></canvas>
+        <button class="sun" id="sun" aria-label="Мама">
+          <span class="sun-corona"></span>
+          <span class="sun-rays"></span>
+          <span class="sun-face"></span>
+          <span class="sun-name">Мама</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 3 · Машина времени -->
+    <section class="scene" id="s-time" data-title="Машина времени">
+      <header class="scene-head">
+        <h2 class="title rv">Машина <em class="gold">времени</em></h2>
+      </header>
+      <div class="tm rv" style="--dl:.3s">
+        <div class="tm-photo" id="tm-photo"></div>
+        <div class="tm-info">
+          <div class="flap" id="flap" aria-live="polite"><span>2</span><span>0</span><span>0</span><span>6</span></div>
+          <div class="tm-copy" id="tm-copy">
+            <p class="tm-date hand" id="tm-date"></p>
+            <h3 class="tm-title" id="tm-title"></h3>
+            <p class="tm-text" id="tm-text"></p>
+            <p class="tm-hint hand" id="tm-hint"></p>
+          </div>
+          <button class="chip gold lever" id="lever">⏩ Перемотать вперёд</button>
+        </div>
+      </div>
+      <div class="tm-track rv" id="tm-track" style="--dl:.5s"><div class="tm-line"><i id="tm-fill"></i></div></div>
+    </section>
+
+    <!-- 4 · Альбом -->
+    <section class="scene" id="s-album" data-title="Семейный альбом">
+      <header class="scene-head">
+        <h2 class="title rv">Семейный <em class="gold">альбом</em></h2>
+        <p class="lead rv" style="--dl:.3s">Листай стопку пальцем, нажми на фото — чтобы рассмотреть поближе</p>
+      </header>
+      <div class="deck" id="deck" data-noswipe></div>
+      <div class="deck-bar rv" style="--dl:.6s">
+        <button class="nav-btn" id="deck-prev" aria-label="Предыдущее фото">←</button>
+        <span class="deck-count" id="deck-count">1 / 31</span>
+        <button class="nav-btn" id="deck-next" aria-label="Следующее фото">→</button>
+      </div>
+    </section>
+
+    <!-- 5 · Торт -->
+    <section class="scene" id="s-cake" data-title="Загадай желание">
+      <header class="scene-head">
+        <h2 class="title rv" id="cake-title">Загадай <em class="gold">желание</em></h2>
+        <p class="lead rv" id="cake-lead" style="--dl:.3s">…и задуй свечи — нажми на огоньки 🔥</p>
+      </header>
+      <div class="cake-wrap rv" id="cake-wrap" style="--dl:.45s">
+        <div class="cake-glow"></div>
+        <div class="cake" id="cake">
+          <div class="candles">
+            <div class="candle">
+              <button class="flame-btn" aria-label="Задуть свечу 4"><span class="flame"></span></button>
+              <span class="wick"></span><span class="num">4</span>
+              <span class="smoke"><i></i><i></i><i></i></span>
+            </div>
+            <div class="candle">
+              <button class="flame-btn" aria-label="Задуть свечу 3"><span class="flame"></span></button>
+              <span class="wick"></span><span class="num">3</span>
+              <span class="smoke"><i></i><i></i><i></i></span>
+            </div>
+          </div>
+          <div class="tier t3"></div>
+          <div class="tier t2"></div>
+          <div class="tier t1"></div>
+          <div class="plate"></div>
+        </div>
+      </div>    </section>
+
+    <!-- 6 · Мечты -->
+    <section class="scene" id="s-wishes" data-title="Мечты">
+      <header class="scene-head">
+        <h2 class="title rv">Мечты, которые <em class="gold">сбудутся</em></h2>
+        <p class="lead rv" style="--dl:.3s">Сотри золотой слой пальцем ✨</p>
+      </header>
+      <div class="wishes rv" id="wishes" style="--dl:.45s" data-noswipe></div>
+    </section>
+
+    <!-- 7 · Письмо -->
+    <section class="scene" id="s-letter" data-title="Письмо">
+      <div class="lanterns" id="lanterns" aria-hidden="true"></div>
+      <article class="letter rv" id="letter" style="--dl:.2s">
+        <div class="letter-body" id="letter-body"></div>
+        <p class="letter-sign" id="letter-sign"></p>
+      </article>
+      <div class="stats" id="stats"></div>
+      <div class="final-actions" id="final-actions">
+        <button class="chip gold" id="fireworks-btn">🎆 Салют для мамы!</button>
+        <button class="chip" id="restart">↺ Ещё раз</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="nav hidden" id="nav" aria-label="Навигация">
+    <button class="nav-btn" id="prev" aria-label="Назад">←</button>
+    <div class="dots" id="dots"></div>
+    <button class="nav-btn next" id="next" aria-label="Дальше"><span>Дальше</span>→</button>
+  </nav>
+
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <div class="rotate" aria-hidden="true">
+    <div class="rotate-phone">📱</div>
+    <p>Поверни телефон вертикально</p>
+  </div>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <button class="modal-close" aria-label="Закрыть">✕</button>
+      <div class="modal-content"></div>
+    </div>
+  </div>
+
+  <div class="lightbox" id="lightbox" hidden>
+    <button class="lb-close" aria-label="Закрыть">✕</button>
+    <figure class="lb-fig"></figure>
+    <button class="lb-arrow prev" aria-label="Предыдущее фото">‹</button>
+    <button class="lb-arrow next" aria-label="Следующее фото">›</button>
+    <div class="lb-count"></div>
+  </div>
+
+  <div class="kamil" id="kamil" hidden>
+    <button class="lb-close" aria-label="Закрыть">✕</button>
+    <p class="kamil-title hand">Тук-тук! Это я — Камиль 👶</p>
+    <div class="kamil-photos" id="kamil-photos"></div>
+    <p class="kamil-sub">25 октября 2013 — и нас стало пятеро 💚</p>
+  </div>
+
+  <audio id="song" loop preload="auto">
+    <source src="music/escape.m4a" type="audio/mp4">
+  </audio>
+
+  <script src="app.js"></script>
+</body>
+</html>
