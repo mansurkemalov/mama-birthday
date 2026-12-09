@@ -2256,20 +2256,33 @@ const Letter = (() => {
     });
   }
 
+  // темп письма: примерно 18 букв в секунду и паузы после знаков препинания — чтобы мама успевала читать
+  const PACE = { char: 55, ',': 230, '—': 260, ':': 260, '.': 560, '!': 600, '?': 600, '\n': 480 };
+  let follow = true; // лента сама едет за текстом, пока мама не отмотала вверх перечитать
+  const nearEnd = () => body.scrollHeight - body.clientHeight - body.scrollTop < 40;
+  body.addEventListener('touchmove', () => { if (typing) follow = false; }, { passive: true });
+  body.addEventListener('wheel', () => { if (typing) follow = false; }, { passive: true });
+  body.addEventListener('scroll', () => { if (typing && !follow && nearEnd()) follow = true; }, { passive: true });
+
   async function type() {
-    typing = true; skip = false;
+    typing = true; skip = false; follow = true;
     body.textContent = ''; body.classList.add('typing');
+    const text = document.createTextNode('');
+    body.append(text);
     const chars = [...LETTER];
     let i = 0;
     await new Promise((resolve) => {
-      let lastT = 0;
+      let lastT = 0, wait = 0;
       const step = (t) => {
         if (skip) { body.textContent = LETTER; return resolve(); }
-        if (t - lastT > 24) {
-          const n = chars[i] === '\n' ? 1 : 2;
-          body.textContent += chars.slice(i, i + n).join(''); i += n; lastT = t;
-          body.scrollTop = body.scrollHeight;
+        wait -= lastT ? Math.min(100, t - lastT) : 0; lastT = t;
+        while (wait <= 0 && i < chars.length) {
+          const ch = chars[i++];
+          text.appendData(ch);
+          wait += PACE[ch] || PACE.char;
         }
+        // плавно подкручиваем вниз, без рывков на каждой новой строке
+        if (follow) body.scrollTop += (body.scrollHeight - body.clientHeight - body.scrollTop) * 0.12;
         if (i < chars.length) requestAnimationFrame(step); else resolve();
       };
       requestAnimationFrame(step);
