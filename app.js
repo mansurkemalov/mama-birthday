@@ -154,15 +154,16 @@ const WIKI = 'https://upload.wikimedia.org/wikipedia/commons/thumb/';
 const WISHES = [
   {
     id: 'house', emoji: '🏡', label: 'Мечта №1',
-    title: 'Большой красивый дом в Алмате',
-    pos: '45% 50%',
-    short: 'С видом на горы и большим садом',
+    title: 'Свой красивый дом в Алмате',
+    pos: '40% 55%',
+    short: 'Двухэтажный, с садом и видом на горы',
     gallery: [
-      UNSPLASH('photo-1757524492552-d47a66a2b63e'),
-      UNSPLASH('photo-1505843513577-22bb7d21e455'),
+      UNSPLASH('photo-1598228723793-52759bba239c'),
+      UNSPLASH('photo-1568605114967-8130f3a36994'),
+      UNSPLASH('photo-1570129477492-45c003edd2be'),
       UNSPLASH('photo-1655406188485-e37e7827f85a'),
     ],
-    text: 'Просторный, светлый дом в Алмате с видом на горы. Большая кухня для твоих кулинарных шедевров, уютная гостиная, где по вечерам собирается вся семья, сад с цветами и качелями — и у каждого своя комната (чтобы наконец-то никто не спорил из-за ванной 😄). Пусть эта мечта очень скоро станет нашим новым адресом!',
+    text: 'Уютный двухэтажный дом в Алмате с садом и видом на горы. Внизу — большая кухня для твоих кулинарных шедевров и гостиная, где по вечерам собирается вся семья. Наверху — спальни, и у каждого своя комната (чтобы наконец-то никто не спорил из-за ванной 😄). А во дворе — цветы, качели и место для новой машины. Пусть эта мечта очень скоро станет нашим новым адресом!',
     credit: 'Фото: Unsplash',
   },
   {
@@ -209,7 +210,7 @@ const LETTER = `Мамочка, с днём рождения! 🎂
 
 Спасибо тебе за всё: за заботу и терпение, за вкусную еду и тёплые объятия, за то, что ты всегда в нас веришь — даже когда мы сами в себя не верим. Ты — сердце нашего дома.
 
-Мы желаем тебе крепкого здоровья, счастья, спокойствия и чтобы все мечты сбывались. Пусть совсем скоро у нас будет большой красивый дом в Алмате с видом на горы, а во дворе — новенький Kia Sportage 2026. И чтобы долларов было столько, что некуда складывать 😉
+Мы желаем тебе крепкого здоровья, счастья, спокойствия и чтобы все мечты сбывались. Пусть совсем скоро у нас будет свой красивый дом в Алмате с садом и видом на горы, а во дворе — новенький Kia Sportage 2026. И чтобы долларов было столько, что некуда складывать 😉
 
 Мы тебя очень-очень любим! ❤`;
 
@@ -230,6 +231,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isSmall = () => innerWidth <= 760;
 const isTouch = matchMedia('(pointer: coarse)').matches;
+const ico = (n) => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const buzz = (p) => { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); } catch (e) { /* нет вибрации */ } };
 
 function parseDate(iso) { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); }
@@ -782,43 +784,157 @@ const Fire = (() => {
   const NAME_FONT = (s) => `${s}px "Great Vibes", "Marck Script", cursive`;
   const SUB_FONT = (s) => `italic 600 ${s}px "Cormorant Garamond", Georgia, serif`;
   const GLOW = 6, GLOW2 = 18; // во сколько раз уменьшены холсты свечения
-  const g1 = document.createElement('canvas'), g1x = g1.getContext('2d');
-  const g2 = document.createElement('canvas'), g2x = g2.getContext('2d');
-  const finalCv = document.createElement('canvas'), finalX = finalCv.getContext('2d');
-  const finalGlow = document.createElement('canvas'), finalGlowX = finalGlow.getContext('2d');
-  const meter = document.createElement('canvas').getContext('2d');
+  const canvas = () => document.createElement('canvas');
+  const g1 = canvas(), g1x = g1.getContext('2d');
+  const g2 = canvas(), g2x = g2.getContext('2d');
+  const finalCv = canvas(), finalX = finalCv.getContext('2d');
+  const finalGlow = canvas(), finalGlowX = finalGlow.getContext('2d');
+  const nameGlow = canvas(), nameGlowX = nameGlow.getContext('2d');
+  const meter = canvas().getContext('2d');
+
+  // сценарий: искра прилетает → имя загорается → вспышка → разделитель → две строки
+  const SPARK_FROM = 0.3, IGNITE = 1.1;
   let W = 0, H = 0, dpr = 1, blocks = [], parts = [], raf = 0, t0 = 0, last = 0, END = 0;
   let running = false, done = false, fontsReady = null;
+  let ignited = false, flared = false, FLARE = 0, path = null;
+  const light = { x: 0, y: 0, a: 0 };
 
-  // мягкие «капли» света — из них складываются языки пламени, искры и дым
+  // мягкие «капли» света — из них складываются искры, дым и отсвет на фоне
   function sprite(size, stops) {
-    const c = document.createElement('canvas'); c.width = c.height = size;
+    const c = canvas(); c.width = c.height = size;
     const g = c.getContext('2d'), gr = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
     stops.forEach(([o, col]) => gr.addColorStop(o, col));
     g.fillStyle = gr; g.fillRect(0, 0, size, size);
     return c;
   }
   const FLAME = sprite(64, [[0, 'rgba(255,250,228,1)'], [0.16, 'rgba(255,218,130,.95)'], [0.4, 'rgba(255,124,32,.55)'], [0.7, 'rgba(205,44,10,.16)'], [1, 'rgba(120,10,0,0)']]);
-  const EMBER = sprite(16, [[0, 'rgba(255,255,235,1)'], [0.35, 'rgba(255,196,96,.9)'], [1, 'rgba(255,90,20,0)']]);
-  const SMOKE = sprite(64, [[0, 'rgba(110,92,92,.55)'], [1, 'rgba(50,40,44,0)']]);
+  const EMBER = sprite(16, [[0, 'rgba(255,255,235,1)'], [0.35, 'rgba(255,196,96,.8)'], [1, 'rgba(255,90,20,0)']]);
+  const SMOKE = sprite(64, [[0, 'rgba(120,100,96,.5)'], [1, 'rgba(50,40,44,0)']]);
+  const LIGHT = sprite(256, [[0, 'rgba(255,150,60,.5)'], [0.22, 'rgba(255,112,40,.24)'], [0.55, 'rgba(190,50,12,.08)'], [1, 'rgba(90,10,0,0)']]);
 
-  const offscreen = (w, h) => { const c = document.createElement('canvas'); c.width = Math.ceil(w * dpr); c.height = Math.ceil(h * dpr); return c; };
+  /* ---------- живое пламя: сетка тепла поднимается вверх и остывает по «шумовой» карте ---------- */
+  const F = { cs: 3, gw: 0, gh: 0, y0: 0, heat: null, next: null, cool: null, ch: 128, off: 0, img: null, acc: 0, k: 0.1, cv: canvas() };
+  F.x = F.cv.getContext('2d');
+  const PAL = new Uint8ClampedArray(256 * 4);
+  (() => {
+    const st = [[0, 0, 0, 0, 0], [0.1, 60, 6, 0, 60], [0.22, 150, 24, 2, 170], [0.36, 222, 64, 8, 235], [0.52, 255, 120, 24, 255],
+      [0.68, 255, 178, 64, 255], [0.84, 255, 226, 150, 255], [1, 255, 250, 230, 255]];
+    for (let i = 0; i < 256; i++) {
+      const v = i / 255; let k = 0;
+      while (k < st.length - 2 && v > st[k + 1][0]) k++;
+      const a = st[k], b = st[k + 1], t = (v - a[0]) / (b[0] - a[0]);
+      for (let c = 0; c < 4; c++) PAL[i * 4 + c] = a[c + 1] + (b[c + 1] - a[c + 1]) * t;
+    }
+  })();
+  function coolMap(gw, ch) {
+    let a = new Float32Array(gw * ch), b = new Float32Array(gw * ch);
+    for (let i = 0; i < a.length; i++) a[i] = Math.random();
+    for (let pass = 0; pass < 4; pass++) {
+      for (let y = 0; y < ch; y++) {
+        for (let x = 0; x < gw; x++) {
+          let s = 0;
+          for (let dy = -1; dy <= 1; dy++) {
+            const r = ((y + dy + ch) % ch) * gw;
+            s += a[r + Math.max(0, x - 1)] + a[r + x] + a[r + Math.min(gw - 1, x + 1)];
+          }
+          b[y * gw + x] = s / 9;
+        }
+      }
+      [a, b] = [b, a];
+    }
+    let mn = 1, mx = 0;
+    for (let i = 0; i < a.length; i++) { if (a[i] < mn) mn = a[i]; if (a[i] > mx) mx = a[i]; }
+    for (let i = 0; i < a.length; i++) { const v = (a[i] - mn) / (mx - mn || 1); a[i] = v * v * v; }
+    return a;
+  }
+  function buildField(y0, y1, nameH) {
+    F.cs = W < 600 ? 3 : 4;
+    F.gw = Math.ceil(W / F.cs) + 2;
+    F.y0 = Math.max(0, Math.floor(y0));
+    F.gh = Math.max(8, Math.ceil((Math.min(H, y1) - F.y0) / F.cs) + 2);
+    F.heat = new Float32Array(F.gw * F.gh); F.next = new Float32Array(F.gw * F.gh);
+    F.cool = coolMap(F.gw, F.ch); F.off = 0; F.acc = 0;
+    F.cv.width = F.gw; F.cv.height = F.gh; F.img = F.x.createImageData(F.gw, F.gh);
+    F.k = clamp((F.cs * 5.2) / nameH, 0.06, 0.14); // языки пламени — примерно в высоту букв имени
+  }
+  function heatAt(px, py, v) {
+    const i = ((px / F.cs) | 0) + 1, j = ((py - F.y0) / F.cs) | 0;
+    if (i < 1 || i >= F.gw - 1 || j < 0 || j >= F.gh - 2) return;
+    const k = j * F.gw + i;
+    if (F.heat[k] < v) F.heat[k] = v;
+  }
+  function heatBlob(px, py, rad, v) {
+    for (let dy = -rad; dy <= rad; dy += F.cs) {
+      for (let dx = -rad; dx <= rad; dx += F.cs) {
+        const d = Math.hypot(dx, dy);
+        if (d <= rad) heatAt(px + dx, py + dy, v * (1 - d / (rad * 1.5)));
+      }
+    }
+  }
+  function stepField() {
+    const { gw, gh, cool, ch } = F, h = F.heat, n = F.next;
+    F.off = (F.off + 1) % ch;
+    for (let y = 0; y < gh - 2; y++) {
+      // языки слегка покачиваются: каждая строка берёт тепло чуть левее или правее
+      const sw = Math.round(Math.sin(y * 0.19 + F.off * 0.11) * 0.75 + Math.sin(y * 0.07 - F.off * 0.05) * 0.4);
+      const r = y * gw, r1 = r + gw + sw, r2 = r1 + gw, cr = ((y + F.off) % ch) * gw;
+      const x0 = Math.max(1, 1 - sw), x1 = Math.min(gw - 1, gw - 1 - sw);
+      for (let x = 1; x < x0; x++) n[r + x] = 0;
+      for (let x = x0; x < x1; x++) {
+        const v = (h[r1 + x - 1] + h[r1 + x + 1] + h[r1 + x] + h[r2 + x]) * 0.25 - cool[cr + x] * F.k;
+        n[r + x] = v > 0 ? v : 0;
+      }
+      for (let x = x1; x < gw - 1; x++) n[r + x] = 0;
+    }
+    for (let i = (gh - 2) * gw; i < gw * gh; i++) n[i] = h[i] * 0.7;
+    F.heat = n; F.next = h;
+  }
+  function drawField(alpha) {
+    const d = F.img.data, h = F.heat;
+    let any = false;
+    for (let i = 0, j = 0; i < h.length; i++, j += 4) {
+      const v = h[i];
+      if (v < 0.02) { d[j + 3] = 0; continue; }
+      any = true;
+      const k = (v >= 1 ? 255 : (v * 255) | 0) * 4;
+      d[j] = PAL[k]; d[j + 1] = PAL[k + 1]; d[j + 2] = PAL[k + 2]; d[j + 3] = PAL[k + 3];
+    }
+    if (!any) return;
+    F.x.putImageData(F.img, 0, 0);
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(F.cv, -F.cs, F.y0, F.gw * F.cs, F.gh * F.cs);
+    ctx.globalAlpha = 1;
+    g1x.drawImage(F.cv, -F.cs / GLOW, F.y0 / GLOW, (F.gw * F.cs) / GLOW, (F.gh * F.cs) / GLOW);
+  }
 
-  // блок = кусочек, который выжигается слева направо: имя, завиток-разделитель, строки подписи
-  function makeBlock({ w, h, paint, start, dur, rate }) {
+  /* ---------- надписи ---------- */
+  const offscreen = (w, h) => { const c = canvas(); c.width = Math.ceil(w * dpr); c.height = Math.ceil(h * dpr); return c; };
+
+  // блок = кусочек, который выжигается: имя, завиток-разделитель (из центра в стороны), строки подписи
+  function makeBlock({ w, h, paint, ...opts }) {
     const gold = offscreen(w, h), mask = offscreen(w, h), heat = offscreen(w, h);
     const gx = gold.getContext('2d'), mx = mask.getContext('2d');
     gx.scale(dpr, dpr); mx.scale(dpr, dpr);
     paint(gx, 'gold'); paint(mx, 'mask');
-    // точки, из которых будут вырываться язычки пламени (отсортированы по x)
-    const pts = [], step = Math.max(2, Math.round(2.5 * dpr));
-    const data = mx.getImageData(0, 0, mask.width, mask.height).data;
+    // точки букв, из которых рвётся огонь, и «верхушки» букв — для языков пламени в спокойной фазе
+    const pts = [], tops = [], step = Math.max(1, Math.round((h < 30 ? 1.5 : 2.5) * dpr));
+    const data = mx.getImageData(0, 0, mask.width, mask.height).data, MW = mask.width;
     for (let y = 0; y < mask.height; y += step) {
-      for (let x = 0; x < mask.width; x += step) if (data[(y * mask.width + x) * 4 + 3] > 140) pts.push({ x: x / dpr, y: y / dpr });
+      for (let x = 0; x < MW; x += step) {
+        if (data[(y * MW + x) * 4 + 3] <= 140) continue;
+        const p = { x: x / dpr, y: y / dpr };
+        pts.push(p);
+        const above = y - step * 2;
+        if (above < 0 || data[(above * MW + x) * 4 + 3] < 80) tops.push(p);
+      }
     }
-    pts.sort((a, b) => a.x - b.x);
-    const xs = Float32Array.from(pts, (p) => p.x);
-    return { w, h, x: 0, y: 0, gold, mask, heat, hx: heat.getContext('2d'), pts, xs, start, dur, rate, Z: clamp(h * 0.9, 26, 110), A: clamp(h * 0.05, 2, 7) };
+    pts.sort((a, b) => a.x - b.x); tops.sort((a, b) => a.x - b.x);
+    const Z = clamp(h * 0.9, 26, 110);
+    return {
+      w, h, x: 0, y: 0, gold, mask, heat, hx: heat.getContext('2d'),
+      pts, xs: Float32Array.from(pts, (p) => p.x), tops, txs: Float32Array.from(tops, (p) => p.x),
+      Z, A: clamp(h * 0.05, 2, 7), I: 1, center: false, ...opts,
+    };
   }
 
   // металлическое золото с тёмной «опалённой» тенью
@@ -841,14 +957,21 @@ const Fire = (() => {
       paint(g, kind) {
         g.font = font(size); g.textBaseline = 'alphabetic';
         if (kind === 'mask') { g.fillStyle = '#fff'; g.fillText(text, bx, by); return; }
+        const fill = goldFill(g, by - asc, by + desc);
+        // мягкая опалённая тень под буквами
         g.save();
-        g.shadowColor = 'rgba(70, 10, 0, .9)'; g.shadowBlur = size * 0.07 * dpr; g.shadowOffsetY = size * 0.035 * dpr;
-        g.fillStyle = goldFill(g, by - asc, by + desc); g.fillText(text, bx, by);
+        g.shadowColor = 'rgba(60, 8, 0, .95)'; g.shadowBlur = size * 0.09 * dpr; g.shadowOffsetY = size * 0.035 * dpr;
+        g.fillStyle = fill; g.fillText(text, bx, by);
         g.restore();
-        // блик сверху — как у настоящего металла
+        // тонкий тёмный кант — буквы чётче на фоне огня
+        g.lineWidth = Math.max(0.7, size * 0.016); g.strokeStyle = 'rgba(96, 34, 0, .7)'; g.lineJoin = 'round';
+        g.strokeText(text, bx, by);
+        g.fillStyle = fill; g.fillText(text, bx, by);
+        // блик сверху и тёплый рефлекс снизу — как у настоящего металла
         g.save(); g.globalCompositeOperation = 'source-atop';
-        const hl = g.createLinearGradient(0, by - asc, 0, by);
-        hl.addColorStop(0, 'rgba(255,255,255,.45)'); hl.addColorStop(0.5, 'rgba(255,255,255,0)');
+        const hl = g.createLinearGradient(0, by - asc, 0, by + desc);
+        hl.addColorStop(0, 'rgba(255,255,255,.5)'); hl.addColorStop(0.42, 'rgba(255,255,255,0)');
+        hl.addColorStop(0.8, 'rgba(255,190,110,0)'); hl.addColorStop(1, 'rgba(255,214,150,.3)');
         g.fillStyle = hl; g.fillRect(0, 0, w, h);
         g.restore();
       },
@@ -857,7 +980,7 @@ const Fire = (() => {
   function dividerBlock(width, opts) {
     const h = 18, cy = h / 2;
     return makeBlock({
-      w: width, h, ...opts,
+      w: width, h, center: true, ...opts,
       paint(g, kind) {
         const line = g.createLinearGradient(0, 0, width, 0);
         const c = kind === 'mask' ? '255,255,255' : '243,199,123';
@@ -884,11 +1007,12 @@ const Fire = (() => {
     meter.font = SUB_FONT(100);
     const subS = Math.floor(clamp(maxW / (meter.measureText(SUB[0]).width / 100), 16, 40));
 
+    const nameEnd = IGNITE + 2.9;
     blocks = [
-      textBlock(NAME, NAME_FONT, nameS, { start: 0.5, dur: 3.1, rate: 140 }),
-      dividerBlock(Math.min(W * 0.56, 300), { start: 3.3, dur: 0.8, rate: 30 }),
-      textBlock(SUB[0], SUB_FONT, subS, { start: 3.8, dur: 2.3, rate: 55 }),
-      textBlock(SUB[1], SUB_FONT, Math.round(subS * 1.14), { start: 5.85, dur: 1.75, rate: 60 }),
+      textBlock(NAME, NAME_FONT, nameS, { start: IGNITE, dur: 2.9, rate: 45, I: 1 }),
+      dividerBlock(Math.min(W * 0.56, 300), { start: nameEnd + 0.2, dur: 0.75, rate: 14, I: 0.7 }),
+      textBlock(SUB[0], SUB_FONT, subS, { start: nameEnd + 0.6, dur: 2.1, rate: 22, I: 0.74 }),
+      textBlock(SUB[1], SUB_FONT, Math.round(subS * 1.14), { start: nameEnd + 2.55, dur: 1.6, rate: 24, I: 0.78 }),
     ];
     // складываем блоки столбиком по центру свободной области
     const [nm, dv, s1, s2] = blocks;
@@ -897,55 +1021,87 @@ const Fire = (() => {
     let y = top + (H - top - bottom - total) / 2 - H * 0.02;
     blocks.forEach((b, i) => { b.x = (W - b.w) / 2; b.y = y; y += b.h + (gaps[i] || 0); });
     again.style.top = `${Math.min(s2.y + s2.h + 26, H - bottom - 40)}px`;
-    END =Math.max(...blocks.map((b) => b.start + b.dur)) + 0.9;
+    END = Math.max(...blocks.map((b) => b.start + b.dur)) + 1.1;
 
-    // итоговая надпись одним слоем + её мягкое свечение (для спокойной фазы)
+    // искра летит снизу слева и поджигает первую букву
+    const first = nm.pts.filter((p) => p.x < nm.pts[0].x + nm.Z * 0.2);
+    const sx = nm.x + nm.pts[0].x + 2, sy = nm.y + first.reduce((s, p) => s + p.y, 0) / (first.length || 1);
+    const fromY = Math.min(H - bottom * 0.5, sy + H * 0.42);
+    path = { x0: W * 0.46, y0: fromY, cx: Math.max(W * 0.04, sx - W * 0.1), cy: fromY - (fromY - sy) * 0.35, x1: sx, y1: sy };
+
+    // пламя живёт в полосе от «над именем» до низа подписи
+    buildField(nm.y - nm.h * 1.25, s2.y + s2.h + 8, nm.h);
+
+    // итоговая надпись одним слоем (без имени — оно рисуется отдельно, «живым» золотом) + свечения
     finalCv.width = cv.width; finalCv.height = cv.height;
     finalX.setTransform(1, 0, 0, 1, 0, 0); finalX.clearRect(0, 0, finalCv.width, finalCv.height);
-    blocks.forEach((b) => finalX.drawImage(b.gold, b.x * dpr, b.y * dpr));
-    g1.width = finalGlow.width = Math.ceil(W / GLOW); g1.height = finalGlow.height = Math.ceil(H / GLOW);
+    blocks.slice(1).forEach((b) => finalX.drawImage(b.gold, b.x * dpr, b.y * dpr));
+    g1.width = finalGlow.width = nameGlow.width = Math.ceil(W / GLOW);
+    g1.height = finalGlow.height = nameGlow.height = Math.ceil(H / GLOW);
     g2.width = Math.ceil(W / GLOW2); g2.height = Math.ceil(H / GLOW2);
+    nameGlowX.clearRect(0, 0, nameGlow.width, nameGlow.height);
+    nameGlowX.drawImage(nm.gold, nm.x / GLOW, nm.y / GLOW, nm.w / GLOW, nm.h / GLOW);
     finalGlowX.clearRect(0, 0, finalGlow.width, finalGlow.height);
     finalGlowX.drawImage(finalCv, 0, 0, finalGlow.width, finalGlow.height);
+    finalGlowX.drawImage(nameGlow, 0, 0);
     return true;
   }
 
   const easeInOut = (p) => -(Math.cos(Math.PI * p) - 1) / 2;
-  const frontOf = (b, T) => { const p = clamp((T - b.start) / b.dur, 0, 1); return -b.Z * 0.4 + easeInOut(p) * (b.w + b.Z * 1.5); };
+  // фронты огня: [координата, направление]; разделитель горит из центра в обе стороны
+  function fronts(b, T) {
+    const q = clamp((T - b.start) / b.dur, 0, 1), p = q * 0.45 + easeInOut(q) * 0.55;
+    if (b.center) { const d = -b.Z * 0.2 + p * (b.w / 2 + b.Z * 1.8); return [[b.w / 2 + d, 1], [b.w / 2 - d, -1]]; }
+    return [[-b.Z * 0.15 + p * (b.w + b.Z * 1.75), 1]];
+  }
+  const burnt = (b, T) => T >= b.start + b.dur;
   function lowerBound(xs, v) { let lo = 0, hi = xs.length; while (lo < hi) { const m = (lo + hi) >> 1; if (xs[m] < v) lo = m + 1; else hi = m; } return lo; }
 
-  // раскалённая полоса у фронта: белое → оранжевое → остывает в золото; впереди — тёмно-красное тление
-  function paintHeat(b, f) {
+  // раскалённая полоса у фронта: позади остывает в золото, на самом краю — белый жар, впереди — тёмно-красное тление
+  const HEAT_STOPS = [[0, 'rgba(255,60,0,0)'], [0.34, 'rgba(255,96,20,.35)'], [0.6, 'rgba(255,170,70,.8)'], [0.74, 'rgba(255,236,180,1)'],
+    [0.78, 'rgba(255,255,245,1)'], [0.83, 'rgba(255,120,30,.75)'], [1, 'rgba(110,14,0,0)']];
+  function paintHeat(b, list) {
     const g = b.hx, Z = b.Z;
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over';
     g.clearRect(0, 0, b.heat.width, b.heat.height);
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const gr = g.createLinearGradient(f - Z, 0, f + Z * 0.5, 0);
-    gr.addColorStop(0, 'rgba(255,70,10,0)'); gr.addColorStop(0.36, 'rgba(255,112,26,.55)');
-    gr.addColorStop(0.58, 'rgba(255,200,112,.95)'); gr.addColorStop(0.667, 'rgba(255,252,236,1)');
-    gr.addColorStop(0.78, 'rgba(200,44,6,.6)'); gr.addColorStop(1, 'rgba(90,10,0,0)');
-    g.fillStyle = gr; g.fillRect(f - Z, 0, Z * 1.5, b.h);
+    list.forEach(([f, dir]) => {
+      const x0 = f - dir * Z * 1.6, x1 = f + dir * Z * 0.45;
+      const gr = g.createLinearGradient(x0, 0, x1, 0);
+      HEAT_STOPS.forEach(([o, c]) => gr.addColorStop(o, c));
+      g.fillStyle = gr; g.fillRect(Math.min(x0, x1), 0, Math.abs(x1 - x0), b.h);
+    });
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-in';
     g.drawImage(b.mask, 0, 0);
   }
-  // проблеск света по готовой надписи
-  function paintShine(b, x, bw) {
-    const g = b.hx;
+  // «расплавленное» золото: медленные тёплые волны и редкий яркий блик по готовому имени
+  function paintMolten(b, T, shineX) {
+    const g = b.hx, bw = b.h * 0.9, span = b.w + bw * 2;
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over';
     g.clearRect(0, 0, b.heat.width, b.heat.height);
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const gr = g.createLinearGradient(x - bw, 0, x + bw, 0);
-    gr.addColorStop(0, 'rgba(255,240,200,0)'); gr.addColorStop(0.5, 'rgba(255,248,225,.75)'); gr.addColorStop(1, 'rgba(255,240,200,0)');
-    g.fillStyle = gr; g.fillRect(x - bw, 0, bw * 2, b.h);
+    for (let k = 0; k < 2; k++) {
+      const x = ((T * 38 + k * span / 2) % span) - bw;
+      const gr = g.createLinearGradient(x - bw, 0, x + bw, 0);
+      gr.addColorStop(0, 'rgba(255,160,70,0)'); gr.addColorStop(0.5, 'rgba(255,186,100,.3)'); gr.addColorStop(1, 'rgba(255,160,70,0)');
+      g.fillStyle = gr; g.fillRect(x - bw, 0, bw * 2, b.h);
+    }
+    if (shineX !== null) {
+      const sw = b.h * 0.55, gr = g.createLinearGradient(shineX - sw, 0, shineX + sw, 0);
+      gr.addColorStop(0, 'rgba(255,240,200,0)'); gr.addColorStop(0.5, 'rgba(255,250,232,.85)'); gr.addColorStop(1, 'rgba(255,240,200,0)');
+      g.fillStyle = gr; g.fillRect(shineX - sw, 0, sw * 2, b.h);
+    }
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-in';
     g.drawImage(b.mask, 0, 0);
   }
 
+  /* ---------- частицы: языки-капли, искры-штрихи, дым ---------- */
   function spawn(kind, x, y, s = 1) {
-    if (parts.length > 700) return;
-    if (kind === 'flame') parts.push({ k: 0, x: x + rand(-2, 2), y, vx: rand(-14, 14), vy: rand(-90, -30) * s, life: 0, max: rand(0.45, 1.1), r: rand(8, 17) * s, ph: rand(0, 6.28) });
-    else if (kind === 'ember') parts.push({ k: 1, x, y, vx: rand(-30, 30), vy: rand(-120, -40) * s, life: 0, max: rand(1.1, 2.6), r: rand(1.4, 3.2), ph: rand(0, 6.28) });
-    else parts.push({ k: 2, x, y, vx: rand(-8, 8), vy: rand(-36, -18), life: 0, max: rand(1.8, 3.2), r: rand(10, 18) * s, ph: 0 });
+    if (parts.length > 650) return;
+    if (kind === 'flame') parts.push({ k: 0, x: x + rand(-2, 2), y, vx: rand(-14, 14), vy: rand(-90, -30) * s, life: 0, max: rand(0.4, 0.9), r: rand(7, 14) * s, ph: rand(0, 6.28) });
+    else if (kind === 'ember') parts.push({ k: 1, x, y, vx: rand(-40, 40), vy: rand(-170, -50) * s, life: 0, max: rand(0.9, 2.4), r: rand(0.9, 2) * Math.min(1.3, s), ph: rand(0, 6.28) });
+    else if (kind === 'dust') parts.push({ k: 1, x, y, vx: rand(-25, 25), vy: rand(-45, 15), life: 0, max: rand(0.5, 1.2), r: rand(0.8, 1.6), ph: rand(0, 6.28) });
+    else parts.push({ k: 2, x, y, vx: rand(-8, 8), vy: rand(-38, -20), life: 0, max: rand(2, 3.4), r: rand(12, 20) * s, ph: rand(0, 6.28) });
   }
   function stepParts(dt, T) {
     for (let i = parts.length - 1; i >= 0; i--) {
@@ -953,25 +1109,33 @@ const Fire = (() => {
       p.life += dt;
       if (p.life >= p.max) { parts[i] = parts[parts.length - 1]; parts.pop(); continue; }
       if (p.k === 0) { p.vy -= 60 * dt; p.vx += Math.sin(T * 9 + p.ph) * 40 * dt; }
-      else if (p.k === 1) { p.vy -= 10 * dt; p.vx += Math.sin(T * 3 + p.ph) * 26 * dt; p.vx *= 1 - 0.6 * dt; }
-      else { p.r += 14 * dt; p.vx += Math.sin(T * 1.3 + p.ph) * 6 * dt; }
+      else if (p.k === 1) { p.vy -= 14 * dt; p.vx += Math.sin(T * 3 + p.ph) * 30 * dt; p.vx *= 1 - 0.7 * dt; p.vy *= 1 - 0.25 * dt; }
+      else { p.r += 15 * dt; p.vx += Math.sin(T * 1.3 + p.ph) * 7 * dt; }
       p.x += p.vx * dt; p.y += p.vy * dt;
     }
   }
-  function drawParts(kindFilter) {
+  const EMBER_COL = ['#fff4d2', '#ffd27a', '#ffa040', '#ff6a1c', '#d8380c'];
+  function drawParts(kind) {
+    if (kind === 1) { ctx.lineCap = 'round'; }
     for (const p of parts) {
-      if (p.k !== kindFilter) continue;
+      if (p.k !== kind) continue;
       const a = p.life / p.max;
-      if (p.k === 0) {
+      if (kind === 0) {
         const r = p.r * (0.55 + Math.sin(Math.PI * Math.min(1, a * 1.3)) * 0.7) * (1 - a * 0.4);
-        ctx.globalAlpha = (1 - a) * 0.85;
+        ctx.globalAlpha = (1 - a) * 0.7;
         ctx.drawImage(FLAME, p.x - r, p.y - r * 1.35, r * 2, r * 2.7);
-      } else if (p.k === 1) {
-        ctx.globalAlpha = (1 - a) * (0.65 + 0.35 * Math.sin(p.life * 22 + p.ph));
-        const r = p.r * 2.4;
+      } else if (kind === 1) {
+        // искра — светящийся штрих вдоль движения, остывает от белого к красному
+        const al = (1 - a) * (0.7 + 0.3 * Math.sin(p.life * 26 + p.ph));
+        ctx.globalAlpha = al;
+        ctx.strokeStyle = EMBER_COL[Math.min(4, (a * 5) | 0)];
+        ctx.lineWidth = p.r * 0.7;
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 0.028, p.y - p.vy * 0.028); ctx.stroke();
+        const r = p.r * 3;
+        ctx.globalAlpha = al * 0.85;
         ctx.drawImage(EMBER, p.x - r, p.y - r, r * 2, r * 2);
       } else {
-        ctx.globalAlpha = Math.sin(Math.PI * a) * 0.16;
+        ctx.globalAlpha = Math.sin(Math.PI * a) * 0.2;
         ctx.drawImage(SMOKE, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
       }
     }
@@ -984,81 +1148,153 @@ const Fire = (() => {
     g2x.drawImage(g1, 0, 0, g2.width, g2.height);
     ctx.globalCompositeOperation = 'lighter';
     ctx.globalAlpha = alpha; ctx.drawImage(g1, 0, 0, W, H);
-    ctx.globalAlpha = alpha * 1.1; ctx.drawImage(g2, 0, 0, W, H);
+    ctx.globalAlpha = Math.min(1, alpha * 1.1); ctx.drawImage(g2, 0, 0, W, H);
     ctx.globalAlpha = 1;
   }
 
-  function drawBurn(T, dt) {
-    g1x.clearRect(0, 0, g1.width, g1.height);
-    ctx.globalCompositeOperation = 'source-over';
-    // 1) золото — только там, где огонь уже прошёл (край чуть «плавает», как настоящее пламя)
+  /* ---------- что подбрасывает тепло в пламя ---------- */
+  function sparkAt(T) {
+    const p = clamp((T - SPARK_FROM) / (IGNITE - SPARK_FROM), 0, 1), e = 1 - Math.pow(1 - p, 2.2), u = 1 - e;
+    return { x: u * u * path.x0 + 2 * u * e * path.cx + e * e * path.x1, y: u * u * path.y0 + 2 * u * e * path.cy + e * e * path.y1, p };
+  }
+  function feed(T) {
+    const nm = blocks[0];
+    // искра оставляет огненный след
+    if (T >= SPARK_FROM && T < IGNITE) { const s = sparkAt(T); heatBlob(s.x, s.y, 5, 0.85); }
     blocks.forEach((b) => {
-      if (T < b.start) return;
-      const f = frontOf(b, T);
-      if (f >= b.w + b.A * 2) { ctx.drawImage(b.gold, b.x, b.y, b.w, b.h); return; }
-      ctx.save(); ctx.translate(b.x, b.y);
-      ctx.beginPath(); ctx.moveTo(-10, -2);
-      for (let y = -2; y <= b.h + 2; y += 5) ctx.lineTo(f + b.A * (Math.sin(y * 0.11 + T * 7) * 0.6 + Math.sin(y * 0.29 - T * 11) * 0.4), y);
-      ctx.lineTo(-10, b.h + 2); ctx.closePath(); ctx.clip();
-      ctx.drawImage(b.gold, 0, 0, b.w, b.h);
-      ctx.restore();
-    });
-    // 2) дым — под огнём
-    drawParts(2);
-    // 3) раскалённый край + пламя + искры
-    ctx.globalCompositeOperation = 'lighter';
-    blocks.forEach((b) => {
-      if (T < b.start) return;
-      const f = frontOf(b, T);
-      if (f - b.Z > b.w) return; // уже остыл
-      paintHeat(b, f);
-      ctx.drawImage(b.heat, b.x, b.y, b.w, b.h);
-      g1x.drawImage(b.heat, b.x / GLOW, b.y / GLOW, b.w / GLOW, b.h / GLOW);
-      // огонь вырывается из букв прямо у фронта
-      if (f < b.w + 4 && b.pts.length) {
-        const lo = lowerBound(b.xs, f - b.Z * 0.22), hi = lowerBound(b.xs, f + 2);
-        if (hi > lo) {
-          let n = b.rate * dt; const s = clamp(b.h / 120, 0.6, 1.5);
-          while (n > 0) {
-            if (n >= 1 || Math.random() < n) {
-              const p = b.pts[lo + ((Math.random() * (hi - lo)) | 0)];
-              spawn('flame', b.x + p.x, b.y + p.y, s);
-              if (Math.random() < 0.28) spawn('ember', b.x + p.x, b.y + p.y, s);
-              if (Math.random() < 0.06) spawn('smoke', b.x + p.x, b.y + p.y - 10, s);
-            }
-            n -= 1;
-          }
+      if (T < b.start || T > b.start + b.dur + 1.2) return;
+      for (const [f, dir] of fronts(b, T)) {
+        const Z = b.Z;
+        // у самого фронта буквы раскалены добела
+        let lo = lowerBound(b.xs, dir > 0 ? f - Z * 0.25 : f), hi = lowerBound(b.xs, dir > 0 ? f : f + Z * 0.25);
+        for (let k = lo; k < hi; k++) if (Math.random() < 0.5) { const p = b.pts[k]; heatAt(b.x + p.x, b.y + p.y, b.I * rand(0.7, 0.98)); }
+        // позади фронта буквы ещё догорают, понемногу затихая
+        lo = lowerBound(b.xs, dir > 0 ? f - Z * 1.7 : f + Z * 0.25); hi = lowerBound(b.xs, dir > 0 ? f - Z * 0.25 : f + Z * 1.7);
+        for (let k = lo; k < hi; k++) {
+          if (Math.random() > 0.06) continue;
+          const p = b.pts[k], fade = 1 - Math.abs(f - p.x) / (Z * 1.7);
+          heatAt(b.x + p.x, b.y + p.y, b.I * fade * rand(0.45, 0.85));
         }
       }
     });
-    bloom(0.95);
-    ctx.globalCompositeOperation = 'lighter';
-    drawParts(0); drawParts(1);
-    ctx.globalCompositeOperation = 'source-over';
+    // имя догорело — по всем буквам пробегает пламя
+    if (flared && T - FLARE < 0.5) {
+      const k = 1 - (T - FLARE) / 0.5;
+      for (const p of nm.tops) if (Math.random() < 0.3) heatAt(nm.x + p.x, nm.y + p.y, rand(0.5, 0.9) * k);
+    }
+    // спокойная фаза: редкие язычки над именем и огненная волна вместе с бликом
+    if (T >= END - 0.6 && nm.tops.length) {
+      for (let i = 0; i < 2; i++) {
+        if (Math.random() < 0.5) { const p = nm.tops[(Math.random() * nm.tops.length) | 0]; heatAt(nm.x + p.x, nm.y + p.y, rand(0.3, 0.6)); }
+      }
+      const sx = shineX(T);
+      if (sx !== null) {
+        const lo = lowerBound(nm.txs, sx - 12), hi = lowerBound(nm.txs, sx + 12);
+        for (let k = lo; k < hi; k++) if (Math.random() < 0.5) { const p = nm.tops[k]; heatAt(nm.x + p.x, nm.y + p.y, rand(0.45, 0.7)); }
+      }
+    }
+  }
+  const SHINE_EVERY = 7, SHINE_DUR = 1.9;
+  function shineX(T) {
+    if (T < END + 0.8) return null;
+    const nm = blocks[0], cyc = (T - END - 0.8) % SHINE_EVERY, bw = nm.h * 0.55;
+    return cyc < SHINE_DUR ? -bw + (cyc / SHINE_DUR) * (nm.w + bw * 2) : null;
   }
 
-  function drawCalm(T, dt) {
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.drawImage(finalCv, 0, 0, W, H);
+  /* ---------- кадр ---------- */
+  function events(T) {
+    const nm = blocks[0];
+    if (!ignited && T >= IGNITE) {
+      ignited = true;
+      heatBlob(path.x1, path.y1, 16, 1);
+      for (let i = 0; i < 34; i++) spawn('ember', path.x1, path.y1, 1.2);
+      light.a += 0.5; buzz(12);
+    }
+    if (!flared && burnt(nm, T)) {
+      flared = true; FLARE = T;
+      for (let i = 0; i < 46; i++) { const p = nm.tops[(Math.random() * nm.tops.length) | 0]; if (p) spawn('ember', nm.x + p.x, nm.y + p.y, 1.25); }
+      light.a += 0.45;
+    }
+  }
+  function moveLight(T, dt) {
+    const nm = blocks[0];
+    let tx = nm.x + nm.w / 2, ty = nm.y + nm.h * 0.55, ta = 0.3 + 0.07 * Math.sin(T * 1.6);
+    if (T < IGNITE) { const s = sparkAt(T); tx = s.x; ty = s.y; ta = T > SPARK_FROM ? 0.45 : 0; }
+    else if (T < END - 0.8) {
+      const b = [...blocks].reverse().find((k) => T >= k.start) || nm;
+      const [[f]] = fronts(b, T);
+      tx = b.x + clamp(f, 0, b.w); ty = b.y + b.h * 0.5; ta = b === nm ? 0.95 : 0.6;
+    }
+    if (flared) ta += Math.max(0, 1 - (T - FLARE) / 1.2) * 0.5;
+    const k = Math.min(1, dt * 5);
+    light.x += (tx - light.x) * k; light.y += (ty - light.y) * k; light.a += (ta - light.a) * Math.min(1, dt * 3);
+    const R = Math.max(W, H) * 0.5;
     ctx.globalCompositeOperation = 'lighter';
-    // надпись тихо «дышит» теплом
-    ctx.globalAlpha = 0.3 + 0.14 * Math.sin(T * 1.7);
-    ctx.drawImage(finalGlow, 0, 0, W, H);
+    ctx.globalAlpha = clamp(light.a, 0, 1.4) * 0.8;
+    ctx.drawImage(LIGHT, light.x - R, light.y - R * 0.75, R * 2, R * 1.5);
     ctx.globalAlpha = 1;
-    // раз в несколько секунд по имени пробегает блик
-    const nm = blocks[0], cyc = (T - END) % 6.5, bw = nm.h * 0.7;
-    if (cyc < 1.6) {
-      paintShine(nm, -bw + (cyc / 1.6) * (nm.w + bw * 2), bw);
-      ctx.drawImage(nm.heat, nm.x, nm.y, nm.w, nm.h);
-    }
-    // редкие искорки поднимаются от букв
-    if (Math.random() < dt * 5) {
-      const b = blocks[Math.random() < 0.6 ? 0 : 2 + ((Math.random() * 2) | 0)];
-      const p = b.pts[(Math.random() * b.pts.length) | 0];
-      if (p) spawn('ember', b.x + p.x, b.y + p.y, 0.6);
-    }
-    drawParts(0); drawParts(1);
+  }
+  function drawText(T) {
     ctx.globalCompositeOperation = 'source-over';
+    if (T >= END) { ctx.drawImage(finalCv, 0, 0, W, H); return; }
+    blocks.forEach((b) => {
+      if (T < b.start) return;
+      const list = fronts(b, T);
+      if (burnt(b, T) && (b.center ? list[0][0] >= b.w + b.A : list[0][0] >= b.w + b.A * 2)) { ctx.drawImage(b.gold, b.x, b.y, b.w, b.h); return; }
+      ctx.save(); ctx.translate(b.x, b.y);
+      ctx.beginPath();
+      if (b.center) {
+        const r = list[0][0], l = list[1][0];
+        ctx.rect(l, -2, Math.max(0, r - l), b.h + 4);
+      } else {
+        // край чуть «плавает», как настоящее пламя
+        const f = list[0][0];
+        ctx.moveTo(-10, -2);
+        for (let y = -2; y <= b.h + 2; y += 5) ctx.lineTo(f + b.A * (Math.sin(y * 0.11 + T * 7) * 0.6 + Math.sin(y * 0.29 - T * 11) * 0.4), y);
+        ctx.lineTo(-10, b.h + 2); ctx.closePath();
+      }
+      ctx.clip();
+      ctx.drawImage(b.gold, 0, 0, b.w, b.h);
+      ctx.restore();
+    });
+  }
+  function drawHeat(T, dt) {
+    ctx.globalCompositeOperation = 'lighter';
+    blocks.forEach((b) => {
+      if (T < b.start) return;
+      const list = fronts(b, T);
+      if (list.every(([f, dir]) => (dir > 0 ? f - b.Z * 1.6 >= b.w - 1 : f + b.Z * 1.6 <= 1))) return; // уже остыл
+      paintHeat(b, list);
+      ctx.drawImage(b.heat, b.x, b.y, b.w, b.h);
+      g1x.drawImage(b.heat, b.x / GLOW, b.y / GLOW, b.w / GLOW, b.h / GLOW);
+      // яркие капли огня и искры прямо у фронта
+      if (burnt(b, T) || !b.pts.length) return;
+      const s = clamp(b.h / 120, 0.55, 1.5);
+      for (const [f, dir] of list) {
+        const lo = lowerBound(b.xs, dir > 0 ? f - b.Z * 0.22 : f - 2), hi = lowerBound(b.xs, dir > 0 ? f + 2 : f + b.Z * 0.22);
+        if (hi <= lo) continue;
+        let n = b.rate * dt;
+        while (n > 0) {
+          if (n >= 1 || Math.random() < n) {
+            const p = b.pts[lo + ((Math.random() * (hi - lo)) | 0)];
+            spawn('flame', b.x + p.x, b.y + p.y, s);
+            if (Math.random() < 0.7) spawn('ember', b.x + p.x, b.y + p.y, s);
+            if (Math.random() < 0.12) spawn('smoke', b.x + p.x, b.y + p.y - b.Z * 0.5, s);
+          }
+          n -= 1;
+        }
+      }
+    });
+  }
+  function drawSpark(T, dt) {
+    if (T < SPARK_FROM || T > IGNITE) return;
+    const s = sparkAt(T);
+    for (let n = 110 * dt; n > 0; n--) if (n >= 1 || Math.random() < n) spawn('dust', s.x + rand(-2, 2), s.y + rand(-2, 2));
+    ctx.globalCompositeOperation = 'lighter';
+    const fl = 0.85 + Math.random() * 0.3;
+    ctx.globalAlpha = 0.9; ctx.drawImage(EMBER, s.x - 26 * fl, s.y - 26 * fl, 52 * fl, 52 * fl);
+    ctx.globalAlpha = 1; ctx.drawImage(FLAME, s.x - 9, s.y - 9, 18, 18);
+    g1x.drawImage(EMBER, (s.x - 20) / GLOW, (s.y - 20) / GLOW, 40 / GLOW, 40 / GLOW);
   }
 
   function frame(now) {
@@ -1066,9 +1302,54 @@ const Fire = (() => {
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
     const T = (now - t0) / 1000;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
     ctx.clearRect(0, 0, W, H);
+    g1x.clearRect(0, 0, g1.width, g1.height);
+    events(T);
     stepParts(dt, T);
-    if (T < END) drawBurn(T, dt); else drawCalm(T, dt);
+    // пламя считаем 60 раз в секунду при любой частоте экрана
+    F.acc = Math.min(F.acc + dt, 3 / 60);
+    while (F.acc >= 1 / 60) { F.acc -= 1 / 60; stepField(); if (!reduceMotion) feed(T); }
+
+    moveLight(T, dt);
+    drawText(T);
+    ctx.globalCompositeOperation = 'source-over';
+    drawParts(2);
+    if (T >= END) {
+      // готовое имя: живое золото, дыхание тепла, волна огня с бликом
+      const nm = blocks[0];
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.drawImage(nm.gold, nm.x, nm.y, nm.w, nm.h);
+      ctx.globalCompositeOperation = 'lighter';
+      paintMolten(nm, T, shineX(T));
+      ctx.drawImage(nm.heat, nm.x, nm.y, nm.w, nm.h);
+      ctx.globalAlpha = 0.3 + 0.14 * Math.sin(T * 1.7);
+      ctx.drawImage(finalGlow, 0, 0, W, H);
+      ctx.globalAlpha = 1;
+    } else {
+      drawHeat(T, dt);
+    }
+    ctx.globalCompositeOperation = 'lighter';
+    drawField(T >= END ? 0.85 : 1);
+    if (flared && T - FLARE < 1.1) {
+      // вспышка: имя на миг раскаляется целиком
+      const e = Math.sin(Math.PI * Math.min(1, (T - FLARE) / 1.1));
+      ctx.globalAlpha = e * 0.45; ctx.drawImage(blocks[0].gold, blocks[0].x, blocks[0].y, blocks[0].w, blocks[0].h);
+      ctx.globalAlpha = e; ctx.drawImage(nameGlow, 0, 0, W, H);
+      g1x.globalAlpha = e * 0.6; g1x.drawImage(nameGlow, 0, 0); g1x.globalAlpha = 1;
+      ctx.globalAlpha = 1;
+    }
+    drawSpark(T, dt);
+    bloom(T >= END ? 0.6 : 0.95);
+    ctx.globalCompositeOperation = 'lighter';
+    drawParts(0); drawParts(1);
+    // в спокойной фазе от букв изредка поднимаются искорки
+    if (T >= END && Math.random() < dt * 4) {
+      const b = blocks[Math.random() < 0.6 ? 0 : 2 + ((Math.random() * 2) | 0)];
+      const p = b.tops[(Math.random() * b.tops.length) | 0];
+      if (p) spawn('ember', b.x + p.x, b.y + p.y, 0.55);
+    }
+    ctx.globalCompositeOperation = 'source-over';
     if (!done && T >= END) finish();
     raf = requestAnimationFrame(frame);
   }
@@ -1082,10 +1363,11 @@ const Fire = (() => {
   function play() {
     if (!build()) return;
     cancelAnimationFrame(raf);
-    parts = []; done = false;
+    parts = []; done = false; ignited = false; flared = false;
+    light.x = path.x0; light.y = path.y0; light.a = 0;
     again.classList.remove('show'); again.hidden = true;
     t0 = last = performance.now();
-    if (reduceMotion) t0 -= END * 1000; // без анимаций — сразу готовая надпись
+    if (reduceMotion) { t0 -= (END + 0.1) * 1000; ignited = flared = true; FLARE = -9; } // без анимаций — сразу готовая надпись
     raf = requestAnimationFrame(frame);
   }
   async function enter() {
@@ -1108,12 +1390,13 @@ const Fire = (() => {
   }
 
   again.addEventListener('click', (e) => { e.stopPropagation(); buzz(20); play(); });
-  // нажатие по готовой надписи — сноп искр
+  // нажатие по готовой надписи — сноп искр и вспышка пламени
   scene.addEventListener('click', (e) => {
-    if (!done || e.target === again) return;
+    if (!done || e.target.closest('#fire-again')) return;
     const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-    for (let i = 0; i < 26; i++) spawn('ember', x, y, 1.3);
-    for (let i = 0; i < 10; i++) spawn('flame', x + rand(-8, 8), y + rand(-6, 6), 0.9);
+    for (let i = 0; i < 30; i++) spawn('ember', x, y, 1.3);
+    heatBlob(x, y, 14, 0.95);
+    light.a += 0.25;
     buzz(15);
   });
 
@@ -1421,7 +1704,7 @@ const TimeMachine = (() => {
       $('#tm-hint').textContent = ev.hint || '';
       copy.classList.remove('swap');
       photos(ev);
-      lever.textContent = i === TIMELINE.length - 1 ? '⏪ Вернуться в 2006' : '⏩ Перемотать вперёд';
+      lever.innerHTML = i === TIMELINE.length - 1 ? `${ico('rew')}<span>Вернуться в 2006</span>` : `${ico('ff')}<span>Перемотать вперёд</span>`;
       busy = false;
       if (i === TIMELINE.length - 1) Nav.done('s-time');
     }, Math.max(380, t));
@@ -1638,7 +1921,7 @@ const Wishes = (() => {
     WISHES.forEach((w) => {
       const el = h(`<article class="wish" tabindex="0" aria-label="${w.label}: сотри слой">
         <div class="wish-ph">${w.emoji}</div>
-        <div class="wish-info"><h3></h3><p></p><span class="wish-more">Подробнее →</span></div>
+        <div class="wish-info"><h3></h3><p></p><span class="wish-more">Подробнее ${ico('right')}</span></div>
         <canvas class="scratch"></canvas></article>`);
       $('.wish-ph', el).append(img(w.gallery[0], { pos: w.pos }));
       $('h3', el).textContent = `${w.emoji} ${w.title}`;

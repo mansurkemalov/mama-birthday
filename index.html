@@ -22,6 +22,19 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- иконки для кнопок -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5M11 5.5 4.5 12l6.5 6.5"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M13 5.5l6.5 6.5-6.5 6.5"/></symbol>
+    <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="M14.5 5 7.5 12l7 7"/></symbol>
+    <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+    <symbol id="i-ff" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M3.5 6.3c0-.8.9-1.3 1.6-.8l6.3 4.9v-4.1c0-.8.9-1.3 1.6-.8l7.3 5.7c.5.4.5 1.2 0 1.6l-7.3 5.7c-.7.5-1.6 0-1.6-.8v-4.1l-6.3 4.9c-.7.5-1.6 0-1.6-.8z"/></symbol>
+    <symbol id="i-rew" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M20.5 6.3c0-.8-.9-1.3-1.6-.8l-6.3 4.9v-4.1c0-.8-.9-1.3-1.6-.8l-7.3 5.7c-.5.4-.5 1.2 0 1.6l7.3 5.7c.7.5 1.6 0 1.6-.8v-4.1l6.3 4.9c.7.5 1.6 0 1.6-.8z"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12.6 2.2c.3 2.9 2.2 4.6 3.9 6.4 1.6 1.7 2.9 3.6 2.9 6.2A7.4 7.4 0 0 1 12 22a7.2 7.2 0 0 1-7.3-7.1c0-2.6 1.3-4.6 3-6 .3 1.8 1.1 3 2.3 3.6-.4-3.9.8-7.6 2.6-10.3zm-.4 10.6c-.8 1.4-2.5 2.3-2.5 4.4a2.4 2.4 0 0 0 4.8 0c0-1.6-1-2.6-2.3-4.4z"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4M5.3 5.3l2.8 2.8M15.9 15.9l2.8 2.8M18.7 5.3l-2.8 2.8M8.1 15.9l-2.8 2.8"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4.2h4.2"/></symbol>
+  </svg>
   <div class="bg" aria-hidden="true"></div>
   <canvas id="stars" aria-hidden="true"></canvas>
 
@@ -53,7 +66,7 @@
       <div class="fire-bg" aria-hidden="true"></div>
       <canvas class="fire" id="fire" aria-hidden="true"></canvas>
       <h2 class="sr-only">Зальмира — самая красивая женщина на планете и самая любимая Мама</h2>
-      <button class="chip small fire-again" id="fire-again" hidden>🔥 Ещё раз</button>
+      <button class="chip ember fire-again" id="fire-again" hidden><svg class="ico" aria-hidden="true"><use href="#i-flame"/></svg><span>Зажечь ещё раз</span></button>
     </section>
 
     <!-- 2 · 43 -->
@@ -96,7 +109,7 @@
             <p class="tm-text" id="tm-text"></p>
             <p class="tm-hint hand" id="tm-hint"></p>
           </div>
-          <button class="chip gold lever" id="lever">⏩ Перемотать вперёд</button>
+          <button class="chip gold lever" id="lever"><svg class="ico" aria-hidden="true"><use href="#i-ff"/></svg><span>Перемотать вперёд</span></button>
         </div>
       </div>
       <div class="tm-track rv" id="tm-track" style="--dl:.5s"><div class="tm-line"><i id="tm-fill"></i></div></div>
@@ -110,9 +123,9 @@
       </header>
       <div class="deck" id="deck" data-noswipe></div>
       <div class="deck-bar rv" style="--dl:.6s">
-        <button class="nav-btn" id="deck-prev" aria-label="Предыдущее фото">←</button>
+        <button class="nav-btn" id="deck-prev" aria-label="Предыдущее фото"><svg class="ico" aria-hidden="true"><use href="#i-left"/></svg></button>
         <span class="deck-count" id="deck-count">1 / 31</span>
-        <button class="nav-btn" id="deck-next" aria-label="Следующее фото">→</button>
+        <button class="nav-btn" id="deck-next" aria-label="Следующее фото"><svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></button>
       </div>
     </section>
 
@@ -162,17 +175,17 @@
       </article>
       <div class="stats" id="stats"></div>
       <div class="final-actions" id="final-actions">
-        <button class="chip gold" id="fireworks-btn">🎆 Салют для мамы!</button>
-        <button class="chip" id="restart">↺ Ещё раз</button>
+        <button class="chip gold" id="fireworks-btn"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg><span>Салют для мамы!</span></button>
+        <button class="chip" id="restart"><svg class="ico" aria-hidden="true"><use href="#i-replay"/></svg><span>Ещё раз</span></button>
       </div>
       <a class="song-credit" id="song-credit" href="https://music.apple.com/kz/album/escape-the-pina-colada-song/1440883811?i=1440884489" target="_blank" rel="noopener" hidden>🎵 Отрывок: Rupert Holmes — «Escape» · Apple Music</a>
     </section>
   </main>
 
   <nav class="nav hidden" id="nav" aria-label="Навигация">
-    <button class="nav-btn" id="prev" aria-label="Назад">←</button>
+    <button class="nav-btn" id="prev" aria-label="Назад"><svg class="ico" aria-hidden="true"><use href="#i-left"/></svg></button>
     <div class="dots" id="dots"></div>
-    <button class="nav-btn next" id="next" aria-label="Дальше"><span>Дальше</span>→</button>
+    <button class="nav-btn next" id="next" aria-label="Дальше"><span>Дальше</span><i class="go"><svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></i></button>
   </nav>
 
   <canvas id="fx" aria-hidden="true"></canvas>
@@ -186,21 +199,21 @@
 
   <div class="modal" id="modal" hidden>
     <div class="modal-card" role="dialog" aria-modal="true">
-      <button class="modal-close" aria-label="Закрыть">✕</button>
+      <button class="modal-close" aria-label="Закрыть"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
       <div class="modal-content"></div>
     </div>
   </div>
 
   <div class="lightbox" id="lightbox" hidden>
-    <button class="lb-close" aria-label="Закрыть">✕</button>
+    <button class="lb-close" aria-label="Закрыть"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
     <figure class="lb-fig"></figure>
-    <button class="lb-arrow prev" aria-label="Предыдущее фото">‹</button>
-    <button class="lb-arrow next" aria-label="Следующее фото">›</button>
+    <button class="lb-arrow prev" aria-label="Предыдущее фото"><svg class="ico" aria-hidden="true"><use href="#i-chev-l"/></svg></button>
+    <button class="lb-arrow next" aria-label="Следующее фото"><svg class="ico" aria-hidden="true"><use href="#i-chev-r"/></svg></button>
     <div class="lb-count"></div>
   </div>
 
   <div class="kamil" id="kamil" hidden>
-    <button class="lb-close" aria-label="Закрыть">✕</button>
+    <button class="lb-close" aria-label="Закрыть"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
     <p class="kamil-title hand">Тук-тук! Это я — Камиль 👶</p>
     <div class="kamil-photos" id="kamil-photos"></div>
     <p class="kamil-sub">25 октября 2013 — и нас стало пятеро 💚</p>
