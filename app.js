@@ -179,16 +179,24 @@ const DIMS = {
 };
 const PREGNANT = 'mom-pregnant-kamil';
 
-// Плёнка «Когда мы были маленькими»: две ленты, которые едут навстречу друг другу (pos — что держать в кадре)
+// Плёнка «Маленький Мансур»: две ленты едут навстречу друг другу (pos — что держать в кадре)
 const FILM = [
   [
-    ['mom-baby-mansur-1', '50% 25%'], ['young-family', '45% 40%'], ['mom-baby-mansur-3', '40% 40%'], ['mom-mansur-granny', '62% 35%'],
-    ['mom-baby-mansur', '50% 30%'], ['mansur-mika', '55% 45%'], ['mom-baby-mansur-2', '50% 30%'], ['mansur-zulya', '60% 30%'],
+    ['mom-baby-mansur-1', '50% 25%'], ['dad-mansur', '50% 40%'], ['mom-baby-mansur-3', '40% 40%'], ['mom-mansur-granny', '62% 35%'],
+    ['mansur-2', '30% 40%'], ['mom-baby-mansur', '50% 30%'], ['mansur-mika', '55% 45%'],
   ],
   [
-    ['parents-sunset', '55% 50%'], ['young-mom-coffee', '50% 30%'], ['mom-mika-young', '50% 30%'], ['young-mom-build', '42% 40%'],
-    ['parents-young', '50% 45%'], ['mom-mika-damir', '55% 35%'], ['kids-small', '50% 40%'], ['mom-mika-sofa', '50% 45%'], ['mansur-mika-damir', '55% 40%'],
+    ['mom-baby-mansur-2', '50% 30%'], ['mansur-tomiris', '50% 40%'], ['mansur-zulya', '60% 30%'], ['dad-mansur-2', '50% 45%'],
+    ['kids-small', '50% 40%'], ['mansur-mom', '50% 40%'], ['mansur-mika-damir', '55% 40%'],
   ],
+];
+
+// «Мама и папа молодые»: слайд-шоу под припев (pos — куда смотрит медленный наезд камеры)
+const YOUNG = [
+  { src: 'wedding', pos: '50% 30%' },
+  { src: 'parents-young', pos: '50% 40%' },
+  { src: 'parents-sunset', pos: '55% 50%' },
+  { src: 'young-family', pos: '45% 40%' },
 ];
 const EASE_OUT = 'cubic-bezier(.16, 1, .3, 1)';
 
@@ -511,7 +519,6 @@ const Music = (() => {
   function credit() {
     if (!isPreview()) return;
     $('.music-text small', btn).textContent = 'Rupert Holmes · отрывок';
-    $('#song-credit').hidden = false;
   }
   function start() {
     if (started || missing) return; started = true;
@@ -522,9 +529,28 @@ const Music = (() => {
     if (p && p.then) p.then(() => { btn.hidden = false; credit(); fadeTo(1, 2500); }).catch(() => { if (!missing) btn.hidden = false; });
   }
   btn.addEventListener('click', () => {
-    if (a.paused) { if (actx) actx.resume().catch(() => {}); a.play().catch(() => {}); credit(); fadeTo(1, 600); } else a.pause();
+    if (a.paused) { holding = false; back = false; if (actx) actx.resume().catch(() => {}); a.play().catch(() => {}); credit(); fadeTo(1, 600); } else a.pause();
   });
-  return { start };
+
+  // на страницах со своей песней «Escape» затихает, а потом возвращается
+  let holding = false, back = false, holdT = 0;
+  function hold() {
+    holding = true; clearTimeout(holdT);
+    if (!a.paused) { back = true; fadeTo(0, 450); holdT = setTimeout(() => { if (holding) a.pause(); }, 480); }
+  }
+  function release() {
+    if (!holding) return;
+    holding = false; clearTimeout(holdT);
+    // небольшая задержка: если следующая страница тоже со своей песней, «Escape» не успеет мигнуть
+    holdT = setTimeout(() => {
+      if (holding || !back) return;
+      back = false;
+      if (actx) actx.resume().catch(() => {});
+      try { if (!gain) a.volume = 0; } catch (e) { /* iOS */ }
+      a.play().catch(() => {}); fadeTo(1, 1800);
+    }, 150);
+  }
+  return { start, hold, release };
 })();
 
 /* =====================================================================
@@ -1759,7 +1785,122 @@ const TimeMachine = (() => {
 })();
 
 /* =====================================================================
-   Сцена · Плёнка «Когда мы были маленькими»
+   Своя песня у страницы: играет, пока мы на ней, потом снова «Escape»
+   ===================================================================== */
+
+function pageSong(audioSel, chipSel) {
+  const a = $(audioSel), chip = $(chipSel);
+  let here = false, fadeT = 0;
+  const VOL = 0.75; // на компьютере чуть тише оригинала; iPhone громкость не меняет
+  const vol = (v) => { try { a.volume = v; } catch (e) { /* iOS */ } };
+  a.addEventListener('play', () => chip.classList.add('playing'));
+  a.addEventListener('pause', () => chip.classList.remove('playing'));
+  // если включили «Escape» кнопкой сверху — своя песня замолкает
+  $('#song').addEventListener('play', () => { if (!a.paused) a.pause(); });
+  function play() { clearInterval(fadeT); Music.hold(); vol(VOL); a.play().catch(() => {}); }
+  chip.addEventListener('click', () => { if (a.paused) play(); else a.pause(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (!a.paused) { a.pause(); a.dataset.resume = '1'; } }
+    else if (a.dataset.resume && here) { delete a.dataset.resume; play(); }
+  });
+  return {
+    preload() { if (a.preload !== 'auto') { a.preload = 'auto'; a.load(); } },
+    enter() {
+      here = true;
+      try { a.currentTime = 0; } catch (e) { /* ещё не загружено */ }
+      play();
+    },
+    leave() {
+      here = false; delete a.dataset.resume;
+      clearInterval(fadeT);
+      if (a.paused) { Music.release(); return; }
+      // плавно уводим и только потом возвращаем «Escape»
+      let v = VOL;
+      fadeT = setInterval(() => {
+        v -= 0.08; vol(Math.max(0, v));
+        if (v <= 0) { clearInterval(fadeT); a.pause(); }
+      }, 40);
+      Music.release();
+    },
+  };
+}
+
+const YoungSong = pageSong('#song-young', '#np-young');
+const FilmSong = pageSong('#song-film', '#np-film');
+
+/* =====================================================================
+   Сцена · «Мама и папа молодые» — медленное слайд-шоу под припев
+   ===================================================================== */
+
+const Young = (() => {
+  const box = $('#yshow'), stage = $('#ystage'), cap = $('#ycap'), dotsBox = $('#ydots');
+  const LIST = YOUNG.map((y) => ({ src: y.src, cap: CAPTIONS[y.src] || '' }));
+  const EVERY = 6200; // сколько показываем одно фото
+  let built = false, i = -1, timer = 0, slides = [], dots = [];
+
+  function build() {
+    built = true;
+    slides = YOUNG.map((y, k) => {
+      const f = h('<figure class="yslide"></figure>');
+      f.append(img(P(y.src), { pos: y.pos }));
+      // у каждого фото свой медленный наезд: откуда и куда «едет камера»
+      f.style.setProperty('--kx', `${k % 2 ? -2.5 : 2.5}%`);
+      f.style.setProperty('--ky', `${k % 3 === 0 ? -2 : 1.5}%`);
+      f.style.transformOrigin = y.pos;
+      f.addEventListener('click', () => Lightbox.open(LIST, k, $('img', f)));
+      stage.append(f);
+      return f;
+    });
+    dots = YOUNG.map((_, k) => {
+      const d = h('<button class="ydot" aria-label="Фото"></button>');
+      d.setAttribute('aria-label', `Фото ${k + 1}`);
+      d.addEventListener('click', () => { show(k); loop(); });
+      dotsBox.append(d);
+      return d;
+    });
+    size();
+  }
+  function size() {
+    if (!built) return;
+    const W = box.clientWidth, H = box.clientHeight - cap.offsetHeight - dotsBox.offsetHeight - 18;
+    const r = isSmall() ? 0.86 : 1.18; // ширина к высоте
+    let w = Math.min(W, H * r);
+    stage.style.width = `${Math.round(w)}px`;
+    stage.style.height = `${Math.round(w / r)}px`;
+  }
+  function show(k) {
+    if (k === i) return;
+    const prev = slides[i];
+    i = k;
+    if (prev) { prev.classList.remove('on'); prev.classList.add('off'); setTimeout(() => prev.classList.remove('off'), 1600); }
+    const s = slides[k];
+    s.classList.remove('off');
+    void s.offsetWidth; // перезапуск наезда
+    s.classList.add('on');
+    dots.forEach((d, n) => d.classList.toggle('on', n === k));
+    cap.classList.remove('show');
+    setTimeout(() => { cap.textContent = LIST[k].cap; cap.classList.add('show'); }, 380);
+  }
+  function loop() {
+    clearInterval(timer);
+    timer = setInterval(() => show((i + 1) % slides.length), EVERY);
+  }
+  return {
+    preload() { YOUNG.forEach((y) => { const im = new Image(); im.src = P(y.src); }); },
+    enter() {
+      if (!built) build(); else size();
+      show(0);
+      loop();
+      YoungSong.enter();
+      setTimeout(() => { if (Nav.id === 's-young') Nav.done('s-young'); }, EVERY * 2);
+    },
+    leave() { clearInterval(timer); YoungSong.leave(); },
+    resize: size,
+  };
+})();
+
+/* =====================================================================
+   Сцена · Плёнка «Маленький Мансур»
    Две киноленты едут навстречу; ленту можно потянуть пальцем, кадр — открыть
    ===================================================================== */
 
@@ -1881,9 +2022,10 @@ const Film = (() => {
       if (!built) build(); else size();
       active = true; last = performance.now();
       cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
+      FilmSong.enter();
       setTimeout(() => { if (Nav.id === 's-film') Nav.done('s-film'); }, 6000);
     },
-    leave() { active = false; cancelAnimationFrame(raf); },
+    leave() { active = false; cancelAnimationFrame(raf); FilmSong.leave(); },
     resize: size,
   };
 })();
@@ -2322,7 +2464,8 @@ const Nav = (() => {
     's-name': { enter: Fire.enter, leave: Fire.leave },
     's-43': { enter: Mosaic.enter },
     's-universe': { enter: Universe.enter, leave: Universe.leave },
-    's-time': { enter() { TimeMachine.enter(); Film.preload(); } },
+    's-time': { enter() { TimeMachine.enter(); Young.preload(); Film.preload(); YoungSong.preload(); FilmSong.preload(); } },
+    's-young': { enter: Young.enter, leave: Young.leave },
     's-film': { enter: Film.enter, leave: Film.leave },
     's-album': { enter: Album.enter },
     's-cake': { enter: Cake.enter },
@@ -2412,7 +2555,7 @@ let resizeT = 0;
 addEventListener('resize', () => {
   clearTimeout(resizeT);
   resizeT = setTimeout(() => {
-    Stars.resize(); FX.resize(); Fire.resize(); Mosaic.size(); Universe.layout(); Film.resize(); Album.resize(); Wishes.resize();
+    Stars.resize(); FX.resize(); Fire.resize(); Mosaic.size(); Universe.layout(); Young.resize(); Film.resize(); Album.resize(); Wishes.resize();
   }, 180);
 });
 

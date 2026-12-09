@@ -115,11 +115,30 @@
       <div class="tm-track rv" id="tm-track" style="--dl:.5s"><div class="tm-line"><i id="tm-fill"></i></div></div>
     </section>
 
-    <!-- 3½ · Плёнка из детства -->
-    <section class="scene" id="s-film" data-title="Когда мы были маленькими">
+    <!-- 3½ · Молодые мама и папа — под «World, Hold On» -->
+    <section class="scene" id="s-young" data-title="Мама и папа молодые">
       <header class="scene-head">
-        <h2 class="title rv">Когда мы были <em class="gold">маленькими</em></h2>
-        <p class="lead rv" style="--dl:.3s">Старая плёнка из нашего детства. Потяни ленту, нажми на кадр — рассмотришь поближе</p>
+        <h2 class="title rv">Мама и папа <em class="gold">молодые</em></h2>
+        <button class="np rv" id="np-young" style="--dl:.3s" aria-label="Песня «World, Hold On»: пауза / play">
+          <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="np-t"><b>World, Hold On</b><small>Bob Sinclar</small></span>
+        </button>
+      </header>
+      <div class="yshow rv" id="yshow" style="--dl:.45s">
+        <div class="ystage" id="ystage"></div>
+        <p class="ycap" id="ycap" aria-live="polite"></p>
+        <div class="ydots" id="ydots"></div>
+      </div>
+    </section>
+
+    <!-- 3¾ · Маленький Мансур — плёнка под «Once in a Lifetime Groove» -->
+    <section class="scene" id="s-film" data-title="Маленький Мансур">
+      <header class="scene-head">
+        <h2 class="title rv">Маленький <em class="gold">Мансур</em></h2>
+        <button class="np rv" id="np-film" style="--dl:.3s" aria-label="Песня «Once in a Lifetime Groove»: пауза / play">
+          <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="np-t"><b>Once in a Lifetime Groove</b><small>Groove Cats</small></span>
+        </button>
       </header>
       <div class="film rv" id="film" style="--dl:.45s" data-noswipe></div>
     </section>
@@ -187,7 +206,10 @@
         <button class="chip gold" id="fireworks-btn"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg><span>Салют для мамы!</span></button>
         <button class="chip" id="restart"><svg class="ico" aria-hidden="true"><use href="#i-replay"/></svg><span>Ещё раз</span></button>
       </div>
-      <a class="song-credit" id="song-credit" href="https://music.apple.com/kz/album/escape-the-pina-colada-song/1440883811?i=1440884489" target="_blank" rel="noopener" hidden>🎵 Отрывок: Rupert Holmes — «Escape» · Apple Music</a>
+      <p class="song-credit" id="song-credit">🎵 Отрывки из Apple Music:
+        <a href="https://music.apple.com/kz/album/escape-the-pina-colada-song/1440883811?i=1440884489" target="_blank" rel="noopener">Rupert Holmes — «Escape»</a> ·
+        <a href="https://music.apple.com/kz/album/world-hold-on-radio-edit/6826745721?i=6826745928" target="_blank" rel="noopener">Bob Sinclar — «World, Hold On»</a> ·
+        <a href="https://music.apple.com/kz/album/once-in-a-lifetime-groove-radio-edit/1476014097?i=1476014098" target="_blank" rel="noopener">Groove Cats — «Once in a Lifetime Groove»</a></p>
     </section>
   </main>
 
@@ -232,6 +254,16 @@
   <audio id="song" loop preload="auto" crossorigin="anonymous">
     <source src="music/escape.m4a" type="audio/mp4">
     <source src="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2f/51/1e/2f511e64-f673-4e07-7ca2-26ca296860b5/mzaf_430434102259221744.plus.aac.p.m4a" type="audio/mp4">
+  </audio>
+
+  <!-- песни для двух страниц: на компьютере — свои отрывки (начало и припев), на сайте — официальные 30 секунд от Apple -->
+  <audio id="song-young" loop preload="none">
+    <source src="music/world-hold-on.m4a" type="audio/mp4">
+    <source src="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/18/3c/88/183c88a9-4843-306a-5503-43fb8f17b966/mzaf_15826024185902242373.plus.aac.p.m4a" type="audio/mp4">
+  </audio>
+  <audio id="song-film" loop preload="none">
+    <source src="music/groove.m4a" type="audio/mp4">
+    <source src="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/61/b7/63/61b763df-cb86-01c9-40fd-d7ccb1921dcf/mzaf_10180343944809145957.plus.aac.p.m4a" type="audio/mp4">
   </audio>
 
   <script src="app.js"></script>

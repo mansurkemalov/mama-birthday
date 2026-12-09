@@ -1,3 +1,6 @@
 .DS_Store
 # песня куплена в iTunes — её нельзя выкладывать в открытый доступ
 music/escape.m4a
+# своя нарезка песен для компьютера — их тоже нельзя выкладывать
+music/groove.m4a
+music/world-hold-on.m4a
