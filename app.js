@@ -179,15 +179,13 @@ const DIMS = {
 };
 const PREGNANT = 'mom-pregnant-kamil';
 
-// Плёнка «Маленький Мансур»: две ленты едут навстречу друг другу (pos — что держать в кадре)
+// Плёнка «Маленький Мансур» — только где он совсем кроха; две ленты едут навстречу (pos — что держать в кадре)
 const FILM = [
   [
     ['mom-baby-mansur-1', '50% 25%'], ['dad-mansur', '50% 40%'], ['mom-baby-mansur-3', '40% 40%'], ['mom-mansur-granny', '62% 35%'],
-    ['mansur-2', '30% 40%'], ['mom-baby-mansur', '50% 30%'], ['mansur-mika', '55% 45%'],
   ],
   [
-    ['mom-baby-mansur-2', '50% 30%'], ['mansur-tomiris', '50% 40%'], ['mansur-zulya', '60% 30%'], ['dad-mansur-2', '50% 45%'],
-    ['kids-small', '50% 40%'], ['mansur-mom', '50% 40%'], ['mansur-mika-damir', '55% 40%'],
+    ['mom-baby-mansur-2', '50% 30%'], ['mansur-mika', '55% 45%'], ['mansur-zulya', '60% 30%'], ['mom-baby-mansur', '50% 30%'],
   ],
 ];
 
@@ -1922,8 +1920,8 @@ const Film = (() => {
     FILM.forEach((list, si) => {
       const el = h(`<div class="strip s${si}"><div class="track"></div></div>`);
       const track = $('.track', el);
-      // кадры дважды подряд — чтобы лента крутилась без шва
-      for (let rep = 0; rep < 2; rep++) {
+      // кадры трижды подряд — чтобы лента крутилась без шва даже на широком экране
+      for (let rep = 0; rep < 3; rep++) {
         list.forEach(([name, pos], k) => {
           const b = h(`<button class="frame" aria-label="${CAPTIONS[name] || 'Фото'}"${rep ? ' tabindex="-1" aria-hidden="true"' : ''}><span class="fph"></span></button>`);
           $('.fph', b).append(img(P(name), { pos }));
