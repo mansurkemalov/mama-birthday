@@ -1793,6 +1793,8 @@ function pageSong(audioSel, chipSel) {
   const vol = (v) => { try { a.volume = v; } catch (e) { /* iOS */ } };
   a.addEventListener('play', () => chip.classList.add('playing'));
   a.addEventListener('pause', () => chip.classList.remove('playing'));
+  // отрывок звучит один раз — дальше снова играет «Escape» с того же места
+  a.addEventListener('ended', () => Music.release());
   // если включили «Escape» кнопкой сверху — своя песня замолкает
   $('#song').addEventListener('play', () => { if (!a.paused) a.pause(); });
   function play() { clearInterval(fadeT); Music.hold(); vol(VOL); a.play().catch(() => {}); }
