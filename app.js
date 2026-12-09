@@ -47,6 +47,28 @@ const CAPTIONS = {
   'mom-11': 'Самая нежная 💚',
   'mom-12': 'Мама и ветер 💙',
   'mom-14': 'Солнечная мама ☀️',
+  // из старых альбомов
+  'parents-young': 'Молодые мама и папа 🚗',
+  'parents-sunset': 'Папа и мама на закате 🌅',
+  'parents-2019': 'Мама и папа, 2019 🎭',
+  'young-family': 'Молодые родители и маленький Мансур ⛰️',
+  'young-mom-coffee': 'Молодая мама и чашечка кофе ☕',
+  'young-mom-build': 'Мама на стройке — хозяйка будущего дома 🧱',
+  'mom-baby-mansur': 'Молодая мама и маленький Мансур',
+  'mom-baby-mansur-1': 'Мама и Мансур 💛',
+  'mom-baby-mansur-2': 'Мама и малыш Мансур 😆',
+  'mom-baby-mansur-3': 'Мамины обнимашки 🤗',
+  'mom-mansur-granny': 'Мама, малыш Мансур и бабушка 🍎',
+  'mom-mika-young': 'Мама и тётя Мика — неразлучные 💕',
+  'mom-mika-sofa': 'Мама и тётя Мика 💬',
+  'mom-mika-damir': 'Мама, тётя Мика и малыш Дамир',
+  'mika-damir-baby': 'Тётя Мика и малыш Дамир 🧸',
+  'mika-damir': 'Тётя Мика и Дамир',
+  'mansur-mika': 'Тётя Мика и малыш Мансур 🧡',
+  'mansur-mika-damir': 'Мансур, тётя Мика и братишка Дамир',
+  'mansur-zulya': 'Мансур и тётя Зуля у ёлки 🎄',
+  'kids-small': 'Мансур, Томирис и Камиль — мелкие 😄',
+  'mansur-mom-2021': 'Мансур и мама, 2021 — рожки! ✌️',
 };
 
 // Фото для числа «43» (мамины)
@@ -54,7 +76,7 @@ const MOSAIC = [
   'mom-02', 'mom-07', 'mom-03', 'mom-12', 'mom-14', 'mom-09', 'mom-04', 'mom-tomiris-3',
   'mom-05', 'mom-06', 'mom-08', 'mom-10', 'mom-11', 'mom-01', 'mom-tomiris-1', 'mansur-mom',
   'mom-pregnant-kamil', 'mom-kamil', 'mom-tomiris-5', 'mom-tomiris-2', 'mom-tomiris-4', 'wedding',
-  'mom-mansur-mika', 'all-together',
+  'mom-mansur-mika', 'all-together', 'young-mom-coffee', 'mom-baby-mansur-1', 'young-mom-build', 'mom-baby-mansur',
 ];
 
 // Лица для планет: откуда вырезать кружок (координаты в пикселях исходного фото)
@@ -103,12 +125,12 @@ const TIMELINE = [
   {
     year: 2006, date: '15 сентября', title: 'Мама и папа сказали «да»',
     text: 'С этого дня началась наша история. Белое платье, торт с розами и самый счастливый папа на свете.',
-    photos: [{ src: 'wedding', cap: 'Свадьба 💍', pos: '50% 30%' }],
+    photos: [{ src: 'wedding', cap: 'Свадьба 💍', pos: '50% 30%' }, { src: 'parents-sunset', cap: 'Папа и мама 🌅', pos: '55% 50%' }],
   },
   {
     year: 2007, date: '17 февраля', title: 'Родился Мансур',
     text: 'Ты впервые стала мамой. А папа — самым гордым человеком во всём Казахстане.',
-    photos: [{ src: 'dad-mansur', cap: 'Папа и малыш Мансур', pos: '55% 40%' }, { src: 'mansur-2', cap: 'Мансур растёт 🍔', pos: '30% 40%' }],
+    photos: [{ src: 'young-family', cap: 'Мама, папа и малыш Мансур', pos: '42% 45%' }, { src: 'mom-baby-mansur-1', cap: 'Мама и Мансур 💛', pos: '50% 30%' }],
   },
   {
     year: 2011, date: '11 октября', title: 'Родилась Томирис',
@@ -129,10 +151,14 @@ const TIMELINE = [
 ];
 
 const ALBUM = [
-  'all-together', 'wedding', 'mom-02', 'kids-three', 'dad-mansur', 'mom-tomiris-3', 'mom-14', 'kamil-tomiris',
-  'mom-12', 'mansur-mom', 'mom-pregnant-kamil', 'mom-03', 'dad-tomiris', 'mom-tomiris-1', 'mom-09', 'mansur-tomiris',
-  'mom-kamil', 'mom-07', 'mom-tomiris-5', 'mom-08', 'mom-mansur-mika', 'mom-01', 'mansur-2', 'mom-04',
-  'mom-tomiris-2', 'mom-10', 'dad-mansur-2', 'mom-05', 'mom-tomiris-4', 'mom-06', 'mom-11',
+  'all-together', 'wedding', 'parents-sunset', 'mom-02', 'kids-three', 'young-family', 'dad-mansur',
+  'mom-baby-mansur-1', 'mom-tomiris-3', 'young-mom-coffee', 'mom-14', 'kamil-tomiris', 'mom-mika-young', 'mom-12',
+  'mansur-mom', 'mom-baby-mansur-3', 'parents-young', 'mom-pregnant-kamil', 'mom-03', 'kids-small', 'dad-tomiris',
+  'young-mom-build', 'mom-tomiris-1', 'mom-09', 'mom-mansur-granny', 'mansur-tomiris', 'mom-kamil', 'parents-2019',
+  'mom-07', 'mom-baby-mansur', 'mom-tomiris-5', 'mom-08', 'mom-mansur-mika', 'mansur-mom-2021', 'mom-01',
+  'mom-mika-damir', 'mansur-2', 'mom-04', 'mom-baby-mansur-2', 'mom-tomiris-2', 'mom-mika-sofa', 'mom-10',
+  'mansur-mika', 'dad-mansur-2', 'mom-05', 'mansur-zulya', 'mom-tomiris-4', 'mansur-mika-damir', 'mom-06',
+  'mika-damir-baby', 'mom-11', 'mika-damir',
 ];
 
 // размеры фотографий (ширина × высота), чтобы показывать их целиком и без «прыжков»
@@ -144,27 +170,48 @@ const DIMS = {
   'mom-10': [729, 982], 'mom-11': [1039, 839], 'mom-12': [1200, 1083], 'mom-14': [981, 817], 'mom-kamil': [1130, 848],
   'mom-mansur-mika': [797, 813], 'mom-pregnant-kamil': [581, 827], 'mom-tomiris-1': [1200, 803], 'mom-tomiris-2': [736, 1037],
   'mom-tomiris-3': [1039, 848], 'mom-tomiris-4': [628, 1059], 'mom-tomiris-5': [827, 945], 'wedding': [920, 1086],
+  'parents-young': [805, 808], 'young-mom-coffee': [628, 842], 'young-mom-build': [1076, 842], 'mom-mika-damir': [1174, 823],
+  'parents-2019': [1023, 875], 'parents-sunset': [928, 829], 'mika-damir': [987, 848], 'mom-mika-sofa': [1018, 586],
+  'mom-mika-young': [916, 823], 'mika-damir-baby': [1057, 821], 'mansur-mom-2021': [1068, 839], 'mom-baby-mansur-2': [760, 957],
+  'mom-baby-mansur-3': [1187, 951], 'mom-baby-mansur': [858, 824], 'mom-baby-mansur-1': [805, 1013], 'young-family': [1056, 900],
+  'mansur-zulya': [746, 995], 'mansur-mika': [1200, 912], 'mom-mansur-granny': [1200, 887], 'kids-small': [1104, 837],
+  'mansur-mika-damir': [759, 792],
 };
 const PREGNANT = 'mom-pregnant-kamil';
+
+// Плёнка «Когда мы были маленькими»: две ленты, которые едут навстречу друг другу (pos — что держать в кадре)
+const FILM = [
+  [
+    ['mom-baby-mansur-1', '50% 25%'], ['young-family', '45% 40%'], ['mom-baby-mansur-3', '40% 40%'], ['mom-mansur-granny', '62% 35%'],
+    ['mom-baby-mansur', '50% 30%'], ['mansur-mika', '55% 45%'], ['mom-baby-mansur-2', '50% 30%'], ['mansur-zulya', '60% 30%'],
+  ],
+  [
+    ['parents-sunset', '55% 50%'], ['young-mom-coffee', '50% 30%'], ['mom-mika-young', '50% 30%'], ['young-mom-build', '42% 40%'],
+    ['parents-young', '50% 45%'], ['mom-mika-damir', '55% 35%'], ['kids-small', '50% 40%'], ['mom-mika-sofa', '50% 45%'], ['mansur-mika-damir', '55% 40%'],
+  ],
+];
 const EASE_OUT = 'cubic-bezier(.16, 1, .3, 1)';
 
 const UNSPLASH = (id, w = 1400) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
 const WIKI = 'https://upload.wikimedia.org/wikipedia/commons/thumb/';
+const PEXELS = (id, w = 1400) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
 
 const WISHES = [
   {
     id: 'house', emoji: '🏡', label: 'Мечта №1',
     title: 'Свой красивый дом в Алмате',
-    pos: '40% 55%',
+    pos: '30% 60%',
     short: 'Двухэтажный, с садом и видом на горы',
+    // настоящие дома в Алмате и её предгорьях
     gallery: [
-      UNSPLASH('photo-1598228723793-52759bba239c'),
-      UNSPLASH('photo-1568605114967-8130f3a36994'),
-      UNSPLASH('photo-1570129477492-45c003edd2be'),
-      UNSPLASH('photo-1655406188485-e37e7827f85a'),
+      PEXELS(39579292),
+      UNSPLASH('photo-1770411712269-63f557e568ac'),
+      UNSPLASH('photo-1715534968341-c3dd089f1821'),
+      PEXELS(39579291),
+      P('young-mom-build'),
     ],
-    text: 'Уютный двухэтажный дом в Алмате с садом и видом на горы. Внизу — большая кухня для твоих кулинарных шедевров и гостиная, где по вечерам собирается вся семья. Наверху — спальни, и у каждого своя комната (чтобы наконец-то никто не спорил из-за ванной 😄). А во дворе — цветы, качели и место для новой машины. Пусть эта мечта очень скоро станет нашим новым адресом!',
-    credit: 'Фото: Unsplash',
+    text: 'Уютный двухэтажный дом в Алмате — как эти, в предгорьях Алатау: с садом, балконом и видом на горы. Внизу — большая кухня для твоих кулинарных шедевров и гостиная, где по вечерам собирается вся семья. Наверху — спальни, и у каждого своя комната (чтобы наконец-то никто не спорил из-за ванной 😄). А во дворе — цветы, качели и место для новой машины. Пусть эта мечта очень скоро станет нашим новым адресом! А стройки ты не боишься — последнее фото тому доказательство 😉',
+    credit: 'Фото настоящих домов в Алмате: Pexels — Adit Syahfiar; Unsplash',
   },
   {
     id: 'car', emoji: '🚙', label: 'Мечта №2',
@@ -1714,6 +1761,136 @@ const TimeMachine = (() => {
 })();
 
 /* =====================================================================
+   Сцена · Плёнка «Когда мы были маленькими»
+   Две киноленты едут навстречу; ленту можно потянуть пальцем, кадр — открыть
+   ===================================================================== */
+
+const Film = (() => {
+  const box = $('#film');
+  const PITCH = 16, GAP = 12; // шаг перфорации и чёрная полоска между кадрами
+  const FRAMES = FILM.flat().map(([src]) => ({ src, cap: CAPTIONS[src] || '' }));
+  const strips = [];
+  let built = false, raf = 0, last = 0, active = false, preloaded = false;
+
+  function preload() {
+    if (preloaded) return; preloaded = true;
+    FILM.flat().forEach(([n]) => { const i = new Image(); i.src = P(n); });
+  }
+
+  function build() {
+    built = true;
+    let base = 0;
+    FILM.forEach((list, si) => {
+      const el = h(`<div class="strip s${si}"><div class="track"></div></div>`);
+      const track = $('.track', el);
+      // кадры дважды подряд — чтобы лента крутилась без шва
+      for (let rep = 0; rep < 2; rep++) {
+        list.forEach(([name, pos], k) => {
+          const b = h(`<button class="frame" aria-label="${CAPTIONS[name] || 'Фото'}"${rep ? ' tabindex="-1" aria-hidden="true"' : ''}><span class="fph"></span></button>`);
+          $('.fph', b).append(img(P(name), { pos }));
+          b.dataset.k = base + k;
+          track.append(b);
+        });
+      }
+      base += list.length;
+      box.append(el);
+      const st = { el, track, x: 0, v: 0, dir: si ? 1 : -1, speed: si ? 20 : 26, w: 0, drag: null };
+      grab(st);
+      strips.push(st);
+    });
+    size();
+  }
+
+  function size() {
+    if (!built) return;
+    const H = box.clientHeight;
+    const small = isSmall();
+    const band = small ? 17 : 22;
+    const stripH = Math.floor(clamp((H - (small ? 14 : 22)) / 2, 120, small ? 250 : 290));
+    const fh = stripH - band * 2;
+    // на узком экране кадр ближе к квадрату — меньше обрезаем вертикальные фото
+    const cell = Math.max(PITCH * 6, Math.round((fh * (small ? 1.1 : 1.24) + GAP) / PITCH) * PITCH);
+    box.style.setProperty('--band', `${band}px`);
+    box.style.setProperty('--fh', `${fh}px`);
+    box.style.setProperty('--fw', `${cell - GAP}px`);
+    strips.forEach((st, si) => {
+      st.w = cell * FILM[si].length;
+      if (!st.x) st.x = si ? -st.w * 0.62 : -cell * 0.35;
+      place(st);
+    });
+  }
+
+  function place(st) {
+    // держим сдвиг в пределах одной копии ленты
+    if (st.x <= -st.w) st.x += st.w;
+    if (st.x > 0) st.x -= st.w;
+    st.track.style.transform = `translate3d(${st.x}px, 0, 0)`;
+  }
+
+  function frame(t) {
+    const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
+    strips.forEach((st) => {
+      if (st.drag) return;
+      const cruise = reduceMotion ? 0 : st.dir * st.speed;
+      st.v += (cruise - st.v) * Math.min(1, dt * 1.6); // после броска плавно возвращается к своему ходу
+      st.x += st.v * dt;
+      place(st);
+    });
+    if (active) raf = requestAnimationFrame(frame);
+  }
+
+  function grab(st) {
+    let sx = 0, x0 = 0, lx = 0, lt = 0, moved = false;
+    st.el.addEventListener('pointerdown', (e) => {
+      if (e.button) return;
+      st.drag = e.pointerId; moved = false;
+      sx = lx = e.clientX; x0 = st.x; lt = performance.now(); st.v = 0;
+      try { st.el.setPointerCapture(e.pointerId); } catch (_) { /* не страшно */ }
+      st.el.classList.add('held');
+    });
+    st.el.addEventListener('pointermove', (e) => {
+      if (st.drag !== e.pointerId) return;
+      const dx = e.clientX - sx;
+      if (Math.abs(dx) > 6) moved = true;
+      const now = performance.now(), dtt = Math.max(1, now - lt);
+      st.v = st.v * 0.6 + ((e.clientX - lx) / dtt) * 1000 * 0.4;
+      lx = e.clientX; lt = now;
+      st.x = x0 + dx; place(st);
+    });
+    const up = (e) => {
+      if (st.drag !== e.pointerId) return;
+      st.drag = null;
+      st.el.classList.remove('held');
+      st.v = clamp(st.v, -1600, 1600);
+      if (!moved && e.type === 'pointerup') {
+        const f = document.elementFromPoint(e.clientX, e.clientY);
+        const b = f && f.closest('.frame');
+        if (b) { st.v = 0; Lightbox.open(FRAMES, +b.dataset.k, $('img', b)); }
+      }
+    };
+    st.el.addEventListener('pointerup', up);
+    st.el.addEventListener('pointercancel', up);
+    // с клавиатуры кадр открывается обычным нажатием
+    st.el.addEventListener('keydown', (e) => {
+      const b = e.target.closest('.frame');
+      if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); Lightbox.open(FRAMES, +b.dataset.k, $('img', b)); }
+    });
+  }
+
+  return {
+    preload,
+    enter() {
+      if (!built) build(); else size();
+      active = true; last = performance.now();
+      cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
+      setTimeout(() => { if (Nav.id === 's-film') Nav.done('s-film'); }, 6000);
+    },
+    leave() { active = false; cancelAnimationFrame(raf); },
+    resize: size,
+  };
+})();
+
+/* =====================================================================
    Сцена 4 · Фотостол
    ===================================================================== */
 
@@ -2134,7 +2311,8 @@ const Nav = (() => {
     's-name': { enter: Fire.enter, leave: Fire.leave },
     's-43': { enter: Mosaic.enter },
     's-universe': { enter: Universe.enter, leave: Universe.leave },
-    's-time': { enter: TimeMachine.enter },
+    's-time': { enter() { TimeMachine.enter(); Film.preload(); } },
+    's-film': { enter: Film.enter, leave: Film.leave },
     's-album': { enter: Album.enter },
     's-cake': { enter: Cake.enter },
     's-wishes': { enter: Wishes.enter },
@@ -2223,7 +2401,7 @@ let resizeT = 0;
 addEventListener('resize', () => {
   clearTimeout(resizeT);
   resizeT = setTimeout(() => {
-    Stars.resize(); FX.resize(); Fire.resize(); Mosaic.size(); Universe.layout(); Album.resize(); Wishes.resize();
+    Stars.resize(); FX.resize(); Fire.resize(); Mosaic.size(); Universe.layout(); Film.resize(); Album.resize(); Wishes.resize();
   }, 180);
 });
 
