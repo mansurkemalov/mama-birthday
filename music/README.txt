@@ -7,4 +7,5 @@ escape.m4a — Rupert Holmes, «Escape (The Piña Colada Song)».
 groove.m4a — Groove Cats, «Once in a Lifetime Groove»: первые 32 секунды (страница «Маленький Мансур»).
 world-hold-on.m4a — Bob Sinclar, «World, Hold On»: припев, 1:16–1:48 (страница «Мама и папа молодые»).
 Обе нарезаны из своих файлов и играют только на этом компьютере. В интернете вместо них
-играют официальные 30-секундные отрывки от Apple Music — их части выбирает Apple.
+играют официальные 30-секундные отрывки от Apple Music — их части выбирает Apple
+(у World, Hold On взят отрывок с самого начала песни, 0:00–0:30).
